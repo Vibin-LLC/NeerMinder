@@ -105,14 +105,14 @@ fun TiltLiquidVessel(
             AndroidAssetCatalog.loadDrawableBitmap(context, "${charOption.assetPrefix}_mask")
         } else null
     }
-    // Smooth 1-bit binary mask silhouette edges with a fast edge-only anti-aliasing pass so water fill edges are never blocky
-    val maskBitmap = remember(rawMaskBitmap) {
-        rawMaskBitmap?.let { antiAliasMaskEdges(it) }
-    }
     val lineArtBitmap = remember(style, charOption.assetPrefix) {
         if (style == HomeDisplayStyle.SILHOUETTE && charOption.assetPrefix != null) {
             AndroidAssetCatalog.loadDrawableBitmap(context, "${charOption.assetPrefix}_lineart")
         } else null
+    }
+    // Tuck mask 1px under anti-aliased ink lines and smooth remaining silhouette edges so filled water has zero pixelation
+    val maskBitmap = remember(rawMaskBitmap, lineArtBitmap) {
+        rawMaskBitmap?.let { buildAntiAliasedMask(it, lineArtBitmap) }
     }
     val maskImageBitmap = remember(maskBitmap) { maskBitmap?.asImageBitmap() }
     val lineArtImageBitmap = remember(lineArtBitmap) { lineArtBitmap?.asImageBitmap() }
@@ -212,13 +212,22 @@ fun TiltLiquidVessel(
                     filterQuality = FilterQuality.High
                 )
 
-                // 2. Fluid fill masked cleanly to the anti-aliased character alpha silhouette
+                // 2. Fluid fill clipped strictly to dstRect and masked cleanly to the character alpha silhouette
+                //    (clipRect prevents DstIn from leaving unmasked vertical fluid strips in left/right margins!)
                 if (animatedProgress > 0.002f) {
+                    val dstRect = Rect(
+                        left = dstOffset.x.toFloat(),
+                        top = dstOffset.y.toFloat(),
+                        right = (dstOffset.x + dstSize.width).toFloat(),
+                        bottom = (dstOffset.y + dstSize.height).toFloat()
+                    )
                     val layerPaint = Paint().apply {
                         isAntiAlias = true
                         filterQuality = FilterQuality.High
                     }
-                    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), layerPaint)
+                    drawContext.canvas.save()
+                    drawContext.canvas.clipRect(dstRect)
+                    drawContext.canvas.saveLayer(dstRect, layerPaint)
                     if (enable360Physics) {
                         val nowSec = simTick / 1_000_000_000.0
                         val key = "img_${charOption.id}_${size.width.toInt()}x${size.height.toInt()}"
@@ -272,6 +281,7 @@ fun TiltLiquidVessel(
                         blendMode = BlendMode.DstIn,
                         filterQuality = FilterQuality.High
                     )
+                    drawContext.canvas.restore()
                     drawContext.canvas.restore()
                 }
 
@@ -1067,38 +1077,74 @@ private fun DrawScope.drawGravityFluid(
 }
 
 /**
- * Applies a fast 3x3 Gaussian anti-aliasing pass strictly to the alpha boundary pixels of a hard-edged
- * character mask bitmap so water fill edges render smooth and crisp on high-DPI displays.
+ * Builds a clean anti-aliased character fill mask:
+ * 1. Tucks the binary mask 1px underneath the anti-aliased ink outline (`lineArt`) so filled water
+ *    reaches seamlessly under the lineart stroke with zero pixelated halo gaps.
+ * 2. Applies a smooth 2-pass Gaussian alpha feather strictly to exposed boundary pixels.
  */
-private fun antiAliasMaskEdges(src: Bitmap): Bitmap {
+private fun buildAntiAliasedMask(src: Bitmap, lineArt: Bitmap?): Bitmap {
     val w = src.width
     val h = src.height
     if (w < 4 || h < 4) return src
-    val pixels = IntArray(w * h)
-    src.getPixels(pixels, 0, w, 0, 0, w, h)
-    val out = pixels.copyOf()
+    val total = w * h
+    val srcPx = IntArray(total)
+    src.getPixels(srcPx, 0, w, 0, 0, w, h)
 
+    var alpha = IntArray(total) { (srcPx[it] ushr 24) and 0xFF }
+
+    // Pass 1: Tuck mask cleanly 1px underneath ink stroke pixels adjacent to the interior fill
+    if (lineArt != null && lineArt.width == w && lineArt.height == h) {
+        val linePx = IntArray(total)
+        lineArt.getPixels(linePx, 0, w, 0, 0, w, h)
+        val tucked = alpha.copyOf()
+        for (y in 1 until h - 1) {
+            val row = y * w
+            val up = row - w
+            val down = row + w
+            for (x in 1 until w - 1) {
+                val idx = row + x
+                if (alpha[idx] < 255) {
+                    val ink = (linePx[idx] ushr 24) and 0xFF
+                    if (ink >= 28) {
+                        val touchesFill = alpha[idx - 1] > 180 || alpha[idx + 1] > 180 ||
+                            alpha[up + x] > 180 || alpha[down + x] > 180 ||
+                            alpha[up + x - 1] > 180 || alpha[up + x + 1] > 180 ||
+                            alpha[down + x - 1] > 180 || alpha[down + x + 1] > 180
+                        if (touchesFill) {
+                            // Blend smoothly with ink density so water tucks cleanly under the stroke without bleeding outside
+                            tucked[idx] = max(alpha[idx], (ink * 255 / 140).coerceAtMost(255))
+                        }
+                    }
+                }
+            }
+        }
+        alpha = tucked
+    }
+
+    // Pass 2: Smooth 3x3 Gaussian anti-aliasing on boundary pixels
+    val smoothed = alpha.copyOf()
     for (y in 1 until h - 1) {
         val row = y * w
         val up = row - w
         val down = row + w
         for (x in 1 until w - 1) {
-            val c = (pixels[row + x] ushr 24) and 0xFF
-            val l = (pixels[row + x - 1] ushr 24) and 0xFF
-            val r = (pixels[row + x + 1] ushr 24) and 0xFF
-            val t = (pixels[up + x] ushr 24) and 0xFF
-            val b = (pixels[down + x] ushr 24) and 0xFF
-            // Only soften pixels on the silhouette boundary (fast path for 98%+ of pixels)
+            val idx = row + x
+            val c = alpha[idx]
+            val l = alpha[idx - 1]
+            val r = alpha[idx + 1]
+            val t = alpha[up + x]
+            val b = alpha[down + x]
             if (c != l || c != r || c != t || c != b) {
-                val tl = (pixels[up + x - 1] ushr 24) and 0xFF
-                val tr = (pixels[up + x + 1] ushr 24) and 0xFF
-                val bl = (pixels[down + x - 1] ushr 24) and 0xFF
-                val br = (pixels[down + x + 1] ushr 24) and 0xFF
-                val smoothedAlpha = (c * 4 + (l + r + t + b) * 2 + tl + tr + bl + br + 8) ushr 4
-                out[row + x] = (smoothedAlpha shl 24) or 0x00FFFFFF
+                val tl = alpha[up + x - 1]
+                val tr = alpha[up + x + 1]
+                val bl = alpha[down + x - 1]
+                val br = alpha[down + x + 1]
+                smoothed[idx] = (c * 4 + (l + r + t + b) * 2 + tl + tr + bl + br + 8) ushr 4
             }
         }
     }
+
+    val out = IntArray(total) { (smoothed[it] shl 24) or 0x00FFFFFF }
     return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
         setPixels(out, 0, w, 0, 0, w, h)
     }

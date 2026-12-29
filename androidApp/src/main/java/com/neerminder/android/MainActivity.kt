@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.updateAll
@@ -63,7 +64,7 @@ class MainActivity : ComponentActivity() {
             }
 
             // Sync Android launcher long-press shortcuts to match the + button orbital shortcuts
-            LaunchedEffect(snapshot.cups, snapshot.profile.unitSystem, snapshot.allDrinks) {
+            LaunchedEffect(snapshot.cups, snapshot.profile.unitSystem, snapshot.allDrinks, snapshot.profile.accentPalette) {
                 syncDynamicLauncherShortcuts(context, snapshot)
             }
 
@@ -229,11 +230,15 @@ class MainActivity : ComponentActivity() {
                 putExtra("neerminder_action", "log_cup")
                 putExtra("neerminder_cup_id", cup.id)
             }
+            val drinkIcon = ShortcutIconRenderer.createDrinkShortcutIcon(
+                iconKey = cup.iconKey.ifBlank { drink.iconKey },
+                colorHex = drink.colorHex
+            )
             shortcuts.add(
                 ShortcutInfoCompat.Builder(context, "quick_cup_${cup.id}")
                     .setShortLabel("$vol ${drink.name}")
                     .setLongLabel("$vol ${drink.name}")
-                    .setIcon(IconCompat.createWithResource(context, android.R.drawable.ic_input_add))
+                    .setIcon(drinkIcon)
                     .setRank(idx)
                     .setIntent(launchIntent)
                     .build()
@@ -243,11 +248,12 @@ class MainActivity : ComponentActivity() {
             action = Intent.ACTION_VIEW
             putExtra("neerminder_action", "nl_log")
         }
+        val accentArgb = accentColorFor(snapshot.profile.accentPalette).toArgb()
         shortcuts.add(
             ShortcutInfoCompat.Builder(context, "voice_log")
                 .setShortLabel("Voice Log")
                 .setLongLabel("Speak or Type Drinks")
-                .setIcon(IconCompat.createWithResource(context, android.R.drawable.ic_btn_speak_now))
+                .setIcon(ShortcutIconRenderer.createVoiceShortcutIcon(accentArgb))
                 .setRank(shortcuts.size)
                 .setIntent(voiceIntent)
                 .build()
