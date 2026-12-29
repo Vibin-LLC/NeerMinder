@@ -1,0 +1,128 @@
+{
+  "identifier" : "A1B2C3D4-NEER-MIND-TIPS-000000000001",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "NM_TIP_SMALL",
+      "localizations" : [
+        {
+          "description" : "A small optional tip to support NeerMinder AFOSS development.",
+          "displayName" : "Small Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "llc.vibin.neerminder.tip.small",
+      "referenceName" : "Small Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "NM_TIP_MEDIUM",
+      "localizations" : [
+        {
+          "description" : "A medium optional tip to support NeerMinder AFOSS development.",
+          "displayName" : "Medium Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "llc.vibin.neerminder.tip.medium",
+      "referenceName" : "Medium Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "NM_TIP_LARGE",
+      "localizations" : [
+        {
+          "description" : "A large optional tip to support NeerMinder AFOSS development.",
+          "displayName" : "Large Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "llc.vibin.neerminder.tip.large",
+      "referenceName" : "Large Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "19.99",
+      "familyShareable" : false,
+      "internalID" : "NM_TIP_GENEROUS",
+      "localizations" : [
+        {
+          "description" : "A generous optional tip to support NeerMinder AFOSS development.",
+          "displayName" : "Generous Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "llc.vibin.neerminder.tip.generous",
+      "referenceName" : "Generous Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "49.99",
+      "familyShareable" : false,
+      "internalID" : "NM_TIP_ENORMOUS",
+      "localizations" : [
+        {
+          "description" : "An enormous optional tip to support NeerMinder AFOSS development.",
+          "displayName" : "Enormous Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "llc.vibin.neerminder.tip.enormous",
+      "referenceName" : "Enormous Tip",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "NM_SUPPORTERS_GROUP",
+      "localizations" : [
+
+      ],
+      "name" : "NeerMinder Tip Jar Supporters",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "0.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "NM_TIP_MONTHLY",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Optional monthly supporter tip helping keep NeerMinder 100% free and open-source.",
+              "displayName" : "Tip Jar Subscription",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "llc.vibin.neerminder.tip.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Tip Jar Subscription",
+          "subscriptionGroupID" : "NM_SUPPORTERS_GROUP",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "neermoji_01_chug.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

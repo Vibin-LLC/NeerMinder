@@ -1,0 +1,1354 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		059EAFB15DA9E29105A85598 /* neermoji_05_coffee.png in Resources */ = {isa = PBXBuildFile; fileRef = B3A764E59EA6B0019DA1F6FD /* neermoji_05_coffee.png */; };
+		07423DCB3AF1D0585CF759BE /* HomeScreenSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96C1D5FF1E44087A12582526 /* HomeScreenSettingsView.swift */; };
+		07B040C392579E26112EE324 /* NeerMinderWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4F78080B636454F93C85C049 /* NeerMinderWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		08EE4A02F9410297C63BE4FE /* NeerMinderAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19D91B37F7274395C9CA22B /* NeerMinderAppState.swift */; };
+		0AF374062AF1B3AB83CC3BF7 /* NeerMinderNotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0717A2FE48233B217E7810E1 /* NeerMinderNotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0E7B9C8DEE86EE694246615C /* NeerMinderWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6746DBB9C7A62372C2285905 /* NeerMinderWidgetsBundle.swift */; };
+		0F5BA359C24B2D1AD9105FBB /* NeerMinderAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19D91B37F7274395C9CA22B /* NeerMinderAppState.swift */; };
+		1253C67F6B08FDCF69AF899A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3FD10438B24B433D2155F5C /* Assets.xcassets */; };
+		12E58466AED02551373C1166 /* WatchSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 729AF93726954824C3EE3F4F /* WatchSyncManager.swift */; };
+		15B7546D3F0DE9D902BE2EF9 /* neermoji_11_fit_hydrate.png in Resources */ = {isa = PBXBuildFile; fileRef = 4B0D82A3E0D74ACCEE837526 /* neermoji_11_fit_hydrate.png */; };
+		1604BA3D4D7979C89E9E5D06 /* GoogleDriveSyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C947AF7649B848A9FE71AFF /* GoogleDriveSyncView.swift */; };
+		16B43A5B9A43B2D37E39B94E /* OriginalDrinkIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8832327F34B7F2C513FFB0 /* OriginalDrinkIcon.swift */; };
+		208519D824BC84EF7D8890BD /* NeerMinderWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 147D9DDD174EE930E4FFE11C /* NeerMinderWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		20FC1095CA9C20F887F12A15 /* NeerMinderAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19D91B37F7274395C9CA22B /* NeerMinderAppState.swift */; };
+		246CD9F346253E17E34ED5DF /* OriginalArtworkShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE62A78558654B11ECFE4F /* OriginalArtworkShapes.swift */; };
+		250F2BF67ECC3CD30C5D1195 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16273FE4901B5341459B513A /* NotificationViewController.swift */; };
+		27166061F487C1244AF394A0 /* WatchSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 729AF93726954824C3EE3F4F /* WatchSyncManager.swift */; };
+		2847167A2E5400DF0C800061 /* NeerMinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B35AA2D9FD94DC6D8E2919D /* NeerMinderApp.swift */; };
+		328C4E54C53186B0B77C2135 /* CharacterSelectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B786926EDA7C02E3C419AB6 /* CharacterSelectionSheet.swift */; };
+		3294C8100F38E0BBD11E206E /* TipJarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86775571A4728FC0F6F00617 /* TipJarView.swift */; };
+		32C938F8DEF4484188388685 /* neermoji_10_sahur.png in Resources */ = {isa = PBXBuildFile; fileRef = CE67E75D96303106E67F70D1 /* neermoji_10_sahur.png */; };
+		34F99E51189F72FAC5DE01F4 /* OriginalDrinkIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8832327F34B7F2C513FFB0 /* OriginalDrinkIcon.swift */; };
+		35471EE113FA2653CEA54345 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 955509BAC61D956B1B5408C4 /* TodayView.swift */; };
+		3807DED72EEEE2A0357C7DB7 /* FluidMetaballSimulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB572C9C114987CCE04D7DB /* FluidMetaballSimulation.swift */; };
+		3A5C6B3F5A18FFEEBD31C7F0 /* NeerMinderWatchWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1BE6D69BB591EAD2324BF1 /* NeerMinderWatchWidgetsBundle.swift */; };
+		3AE20C31E27534EC2D8964CB /* neermoji_02_think.png in Resources */ = {isa = PBXBuildFile; fileRef = 29E3DC28F46A688C58C7255A /* neermoji_02_think.png */; };
+		3D0546923BC21D60A5FE3D00 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3FD10438B24B433D2155F5C /* Assets.xcassets */; };
+		3F4D9C585817050648CC08BD /* LogDrinkSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C789D4E5B6C462BFB98EB51 /* LogDrinkSheet.swift */; };
+		3FF054036400829EDE888DB4 /* NeerMinderFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942F5629A90B4BBCD1A3BA20 /* NeerMinderFileStore.swift */; };
+		4292C68CAC2C4395E0919AC5 /* NeerMinderSharedLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 20D4F936DCC4AF3FC4226D7F /* NeerMinderSharedLibrary */; };
+		442C201521FC95452B03EEEF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A064653712361BF4FB89BF2D /* SettingsView.swift */; };
+		446C312DF667BC8E1AC51553 /* OriginalArtworkShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE62A78558654B11ECFE4F /* OriginalArtworkShapes.swift */; };
+		454CA0A158A2DB35B3C7CAFD /* NaturalLanguageSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B2834385422C6E7CA39CA5 /* NaturalLanguageSheet.swift */; };
+		4CE46A7C0129E599BFEC3DF7 /* sound_water_drop.caf in Resources */ = {isa = PBXBuildFile; fileRef = D64E26DC535227D6B5FAD79F /* sound_water_drop.caf */; };
+		4E1E0D70C2BE03EDAE1FBF8F /* MotionTiltManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5861E2473043AD4E92C2D1C /* MotionTiltManager.swift */; };
+		512187DA05A14DF16A9F31F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E69DB1C965FB15C850E2D1DC /* Assets.xcassets */; };
+		530130D3C195D41D9FB6B086 /* NeerMinderWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 4B042CDEB33A46D189251FDF /* NeerMinderWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		533529700E8665432AB52070 /* FluidMetaballSimulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB572C9C114987CCE04D7DB /* FluidMetaballSimulation.swift */; };
+		53F58C21BA1475B95FBE6EA7 /* HomeQuickActionsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0288B4BC0D83F7E69A25E38 /* HomeQuickActionsManager.swift */; };
+		562D2E8E7E3556D2E2E4FBC7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3FD10438B24B433D2155F5C /* Assets.xcassets */; };
+		5997582881A7BF08D3D271CE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BF0D91B02828565B4D5F8D /* OnboardingView.swift */; };
+		599AD41658BFD2F2886BB8CC /* NeerMinderFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942F5629A90B4BBCD1A3BA20 /* NeerMinderFileStore.swift */; };
+		630D5D029581E57EA1B2BC34 /* GoogleDriveSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FD17F76C2BE845A0939C3F /* GoogleDriveSyncManager.swift */; };
+		6EF742D9B5B8F6B7D41A7DB0 /* NeerMinderSharedLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 2D1DEFD37D882DF5532992E1 /* NeerMinderSharedLibrary */; };
+		737CB754E56E7BC32A01F8D5 /* OriginalArtworkShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE62A78558654B11ECFE4F /* OriginalArtworkShapes.swift */; };
+		7C9630D19D066DBB498A7928 /* NeerMinderAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573FF35BAE40AE303CBCF635 /* NeerMinderAppIntents.swift */; };
+		8140AAFDDB1C229FE336F6BA /* sound_water_splash.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0F8DD89726498EFB074860E9 /* sound_water_splash.caf */; };
+		82DB43471F7B7CB93FA4A896 /* TipJarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC265A986EA197100C35263 /* TipJarManager.swift */; };
+		82E1B7318D41192417C598A8 /* NeerMinderWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB7A8B17D6DBC96C5CAED00 /* NeerMinderWatchApp.swift */; };
+		848548F9EE16DD45C54D4572 /* WatchSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 729AF93726954824C3EE3F4F /* WatchSyncManager.swift */; };
+		875926C02C5B6AE782FD10CC /* NeerMinderAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19D91B37F7274395C9CA22B /* NeerMinderAppState.swift */; };
+		889AD5B1303DE6AD4EDFAFC7 /* NaturalLanguageEnhancer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC6DC6FC959903252ADE673D /* NaturalLanguageEnhancer.swift */; };
+		9063C5F69ADBA265E769EDD7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 574AA525B5666D8CF4A07C8D /* Assets.xcassets */; };
+		91230D2189C3CFF458FEE49B /* NeerMinderExtendedWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D82909A007FB98F94EC4E3B5 /* NeerMinderExtendedWidgets.swift */; };
+		9C9430D48AE514ECEF99F23B /* NeerMinderStickers.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 88F9555D75E857D1BD88CB08 /* NeerMinderStickers.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9D6E79D564DAE1D9E9D62A37 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BDBACACA21375B0280E28B66 /* UserNotifications.framework */; };
+		9E1DED9C04DD0E0B8B683D6F /* CloudKitSharingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74475A228A8E5CABA6300901 /* CloudKitSharingManager.swift */; };
+		9F7AD6DE6183FE64BAB67F35 /* NotificationSoundsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73C241D2EEDDC0E805FDB7B /* NotificationSoundsView.swift */; };
+		9FA7A14E5324FEB91226EDBC /* OriginalArtworkShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE62A78558654B11ECFE4F /* OriginalArtworkShapes.swift */; };
+		A0072A3AD04D0A09C3D862E5 /* sound_water_pour.caf in Resources */ = {isa = PBXBuildFile; fileRef = AD7F32236D1A0C63062D80A0 /* sound_water_pour.caf */; };
+		A1C77F85C5242F10E820156B /* StickersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39249557AAF6144A3EF5A78F /* StickersViewController.swift */; };
+		A3D4ACC52BE266CED0B4BFF4 /* OriginalDrinkIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8832327F34B7F2C513FFB0 /* OriginalDrinkIcon.swift */; };
+		A4C8BD185F3A14958D985FC0 /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6495C087D36CE6A95024FA9 /* UserNotificationsUI.framework */; };
+		A4F0867BC28E36CB4493AFE6 /* FluidMetaballSimulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB572C9C114987CCE04D7DB /* FluidMetaballSimulation.swift */; };
+		A6D9DCECD233D7D9D41C66CD /* NeerMinderSharedLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = A3A5751A29FCABF3B178CBC2 /* NeerMinderSharedLibrary */; };
+		AF9E7F5B4FB2F4344453E554 /* neermoji_08_sparkle.png in Resources */ = {isa = PBXBuildFile; fileRef = 998003512EA6F2C9FEF161F8 /* neermoji_08_sparkle.png */; };
+		B29BB809BA87AEB236FD5510 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3FD10438B24B433D2155F5C /* Assets.xcassets */; };
+		B5BB861EEE8D6E97D6E404B9 /* neermoji_03_desert.png in Resources */ = {isa = PBXBuildFile; fileRef = 917C3BF26C7557BAC2E9B42F /* neermoji_03_desert.png */; };
+		B8710AA5FE9EC916B2F8BAA3 /* SettingsExtraScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7634E820F2AA4FA66A681572 /* SettingsExtraScreens.swift */; };
+		BF51570A6B6A2961AD7F1C02 /* WatchSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 729AF93726954824C3EE3F4F /* WatchSyncManager.swift */; };
+		C72F2989DAC9D0AAF95FED7C /* neermoji_01_chug.png in Resources */ = {isa = PBXBuildFile; fileRef = C48C2F88767D661ABCF699C8 /* neermoji_01_chug.png */; };
+		CA42937470BFBE4941D582DA /* neermoji_04_gym.png in Resources */ = {isa = PBXBuildFile; fileRef = E0168442161F805CEB61731E /* neermoji_04_gym.png */; };
+		CB348D03C6B594919C8700C6 /* NeerMinderFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942F5629A90B4BBCD1A3BA20 /* NeerMinderFileStore.swift */; };
+		CB7366FC72D2265D71D2FDA8 /* NeerMinderSharedLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 7B2BA5E0AE6FDA34A9677296 /* NeerMinderSharedLibrary */; };
+		CED03BEBBE15270926D9D51A /* ReminderMessagesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38FC39625566EEA2520A1A1 /* ReminderMessagesViews.swift */; };
+		CF69D30C1F181503D3BAC429 /* Righteous-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B10873A24BFB370501364800 /* Righteous-Regular.ttf */; };
+		D0D7A7A72B4B713E2CBE19FB /* neermoji_12_fit_victory.png in Resources */ = {isa = PBXBuildFile; fileRef = C3BB4471B34E9694A856EADB /* neermoji_12_fit_victory.png */; };
+		D3380A428B81AD228FF4972C /* NeerMinderFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942F5629A90B4BBCD1A3BA20 /* NeerMinderFileStore.swift */; };
+		D4A20B04A406DD84FB6B1498 /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010E313B71790C20B7C02532 /* HapticsManager.swift */; };
+		DFA3620157A786CCAAD7174B /* neermoji_06_victory.png in Resources */ = {isa = PBXBuildFile; fileRef = 961B0D0FCAAC471B42C20312 /* neermoji_06_victory.png */; };
+		E0BEA8B67783BDC82005AF7E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3FD10438B24B433D2155F5C /* Assets.xcassets */; };
+		E32CAFA74CEE89C7FDE5BD38 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2B0EE8926C742B9AE0B4A2 /* HistoryView.swift */; };
+		E3455D9A0F531F74C5CF611F /* HandbookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 921F0A8B6A2B198A29FB2EE8 /* HandbookView.swift */; };
+		ECDCE164DFDA5D99DEE9921B /* OriginalDrinkIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8832327F34B7F2C513FFB0 /* OriginalDrinkIcon.swift */; };
+		EDAE80AF06655D8786C10C05 /* SharingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBED05EC701553B47D38B354 /* SharingView.swift */; };
+		F6778ECD91A83A5C9CDA13FA /* FluidMetaballSimulation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB572C9C114987CCE04D7DB /* FluidMetaballSimulation.swift */; };
+		F6D72C41631CAFC6516A2D59 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17DD771DB6477021A6AF53AB /* ReminderManager.swift */; };
+		F91F3E1D297FDBB8209C5F24 /* EditDrinkTypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768987F05DAB4AF02461FA49 /* EditDrinkTypeView.swift */; };
+		FAC166943EF4BFBD023504B4 /* Stickers.xcstickers in Resources */ = {isa = PBXBuildFile; fileRef = 8E8A67A0B8845F65DBE00FA4 /* Stickers.xcstickers */; };
+		FB58CD8E739C1C762A4FCB98 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26F3121C137FCB6C301538D6 /* HealthKitManager.swift */; };
+		FCCFC5570B73D7ECBA1E73BC /* SettingsSubScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C4C0FFCDF664C41F5C99497 /* SettingsSubScreens.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		319D8A3498EE2E60FD537BFB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D0EE936F50B3583EE40D46D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A411932616D2F30B2CA4E93B;
+			remoteInfo = NeerMinderWatch;
+		};
+		6764322F053DC77F2F878906 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D0EE936F50B3583EE40D46D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BA64C5A4F5BEA29257004A07;
+			remoteInfo = NeerMinderNotificationContent;
+		};
+		6EA69B6808BDC52F1142C72B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D0EE936F50B3583EE40D46D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 873913794A8FF07F48AE6B77;
+			remoteInfo = NeerMinderWidgets;
+		};
+		A60423A4E0FBF6CFF179A2AC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D0EE936F50B3583EE40D46D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E2622412F6593366B6D0A97C;
+			remoteInfo = NeerMinderStickers;
+		};
+		CA93ED05A9EB57EAE45EB6BF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D0EE936F50B3583EE40D46D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B8EFC65EE66AA552EC5A9817;
+			remoteInfo = NeerMinderWatchWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0896AFD1571A8139CCA034BB /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				530130D3C195D41D9FB6B086 /* NeerMinderWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8EBAF4622A72DBB3CC855898 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				07B040C392579E26112EE324 /* NeerMinderWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DD5432D84BDA7AEEE3AFA845 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				208519D824BC84EF7D8890BD /* NeerMinderWidgets.appex in Embed Foundation Extensions */,
+				0AF374062AF1B3AB83CC3BF7 /* NeerMinderNotificationContent.appex in Embed Foundation Extensions */,
+				9C9430D48AE514ECEF99F23B /* NeerMinderStickers.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		010E313B71790C20B7C02532 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
+		0622E02C0CC1E9F9A8E19681 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0717A2FE48233B217E7810E1 /* NeerMinderNotificationContent.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NeerMinderNotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0933A01C6E76D5C81F6001C5 /* Debug */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Debug; path = Packages/NeerMinderShared/Debug; sourceTree = SOURCE_ROOT; };
+		0F8DD89726498EFB074860E9 /* sound_water_splash.caf */ = {isa = PBXFileReference; path = sound_water_splash.caf; sourceTree = "<group>"; };
+		147D9DDD174EE930E4FFE11C /* NeerMinderWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NeerMinderWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		14CD05788BC4BA4902FAABA6 /* NeerMinder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NeerMinder.entitlements; sourceTree = "<group>"; };
+		16273FE4901B5341459B513A /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
+		17DD771DB6477021A6AF53AB /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
+		17FD17F76C2BE845A0939C3F /* GoogleDriveSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleDriveSyncManager.swift; sourceTree = "<group>"; };
+		1F2B0EE8926C742B9AE0B4A2 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		1F83AA37D1EE360DF82AB0A6 /* NeerMinder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NeerMinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2507CF70EA6289C72D0ACF39 /* NeerMinderNotificationContent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NeerMinderNotificationContent.entitlements; sourceTree = "<group>"; };
+		26F3121C137FCB6C301538D6 /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
+		29E3DC28F46A688C58C7255A /* neermoji_02_think.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_02_think.png; sourceTree = "<group>"; };
+		2AC265A986EA197100C35263 /* TipJarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarManager.swift; sourceTree = "<group>"; };
+		2C4C0FFCDF664C41F5C99497 /* SettingsSubScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubScreens.swift; sourceTree = "<group>"; };
+		2C789D4E5B6C462BFB98EB51 /* LogDrinkSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogDrinkSheet.swift; sourceTree = "<group>"; };
+		2EB7A8B17D6DBC96C5CAED00 /* NeerMinderWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderWatchApp.swift; sourceTree = "<group>"; };
+		39249557AAF6144A3EF5A78F /* StickersViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickersViewController.swift; sourceTree = "<group>"; };
+		3D8832327F34B7F2C513FFB0 /* OriginalDrinkIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalDrinkIcon.swift; sourceTree = "<group>"; };
+		4B042CDEB33A46D189251FDF /* NeerMinderWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NeerMinderWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B0D82A3E0D74ACCEE837526 /* neermoji_11_fit_hydrate.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_11_fit_hydrate.png; sourceTree = "<group>"; };
+		4B1BE6D69BB591EAD2324BF1 /* NeerMinderWatchWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderWatchWidgetsBundle.swift; sourceTree = "<group>"; };
+		4B35AA2D9FD94DC6D8E2919D /* NeerMinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderApp.swift; sourceTree = "<group>"; };
+		4F78080B636454F93C85C049 /* NeerMinderWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NeerMinderWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		573FF35BAE40AE303CBCF635 /* NeerMinderAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderAppIntents.swift; sourceTree = "<group>"; };
+		574AA525B5666D8CF4A07C8D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5B8A8FACEAD57DD1E9C675F9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5C947AF7649B848A9FE71AFF /* GoogleDriveSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleDriveSyncView.swift; sourceTree = "<group>"; };
+		64BF0D91B02828565B4D5F8D /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		6746DBB9C7A62372C2285905 /* NeerMinderWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderWidgetsBundle.swift; sourceTree = "<group>"; };
+		6B786926EDA7C02E3C419AB6 /* CharacterSelectionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSelectionSheet.swift; sourceTree = "<group>"; };
+		6BB572C9C114987CCE04D7DB /* FluidMetaballSimulation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FluidMetaballSimulation.swift; sourceTree = "<group>"; };
+		6BE1977D26DEBC0E97DE7B83 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6E5555CE4EA68590AB8F6794 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		729AF93726954824C3EE3F4F /* WatchSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncManager.swift; sourceTree = "<group>"; };
+		74475A228A8E5CABA6300901 /* CloudKitSharingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitSharingManager.swift; sourceTree = "<group>"; };
+		74FE62A78558654B11ECFE4F /* OriginalArtworkShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalArtworkShapes.swift; sourceTree = "<group>"; };
+		7634E820F2AA4FA66A681572 /* SettingsExtraScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsExtraScreens.swift; sourceTree = "<group>"; };
+		768987F05DAB4AF02461FA49 /* EditDrinkTypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditDrinkTypeView.swift; sourceTree = "<group>"; };
+		86775571A4728FC0F6F00617 /* TipJarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarView.swift; sourceTree = "<group>"; };
+		88F9555D75E857D1BD88CB08 /* NeerMinderStickers.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NeerMinderStickers.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E8A67A0B8845F65DBE00FA4 /* Stickers.xcstickers */ = {isa = PBXFileReference; lastKnownFileType = folder.stickers; path = Stickers.xcstickers; sourceTree = "<group>"; };
+		917C3BF26C7557BAC2E9B42F /* neermoji_03_desert.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_03_desert.png; sourceTree = "<group>"; };
+		921F0A8B6A2B198A29FB2EE8 /* HandbookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandbookView.swift; sourceTree = "<group>"; };
+		93B2834385422C6E7CA39CA5 /* NaturalLanguageSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaturalLanguageSheet.swift; sourceTree = "<group>"; };
+		942F5629A90B4BBCD1A3BA20 /* NeerMinderFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderFileStore.swift; sourceTree = "<group>"; };
+		955509BAC61D956B1B5408C4 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		95A0298D62175F8C34846187 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		961B0D0FCAAC471B42C20312 /* neermoji_06_victory.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_06_victory.png; sourceTree = "<group>"; };
+		96C1D5FF1E44087A12582526 /* HomeScreenSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenSettingsView.swift; sourceTree = "<group>"; };
+		9887F2DC0CDC8095EC4802DA /* NeerMinderWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NeerMinderWatch.entitlements; sourceTree = "<group>"; };
+		998003512EA6F2C9FEF161F8 /* neermoji_08_sparkle.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_08_sparkle.png; sourceTree = "<group>"; };
+		A064653712361BF4FB89BF2D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A38FC39625566EEA2520A1A1 /* ReminderMessagesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderMessagesViews.swift; sourceTree = "<group>"; };
+		AD7F32236D1A0C63062D80A0 /* sound_water_pour.caf */ = {isa = PBXFileReference; path = sound_water_pour.caf; sourceTree = "<group>"; };
+		B0288B4BC0D83F7E69A25E38 /* HomeQuickActionsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeQuickActionsManager.swift; sourceTree = "<group>"; };
+		B10873A24BFB370501364800 /* Righteous-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Righteous-Regular.ttf"; sourceTree = "<group>"; };
+		B19D91B37F7274395C9CA22B /* NeerMinderAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderAppState.swift; sourceTree = "<group>"; };
+		B3A764E59EA6B0019DA1F6FD /* neermoji_05_coffee.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_05_coffee.png; sourceTree = "<group>"; };
+		B5861E2473043AD4E92C2D1C /* MotionTiltManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTiltManager.swift; sourceTree = "<group>"; };
+		B6495C087D36CE6A95024FA9 /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
+		BDBACACA21375B0280E28B66 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+		C3BB4471B34E9694A856EADB /* neermoji_12_fit_victory.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_12_fit_victory.png; sourceTree = "<group>"; };
+		C3FD10438B24B433D2155F5C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C48C2F88767D661ABCF699C8 /* neermoji_01_chug.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_01_chug.png; sourceTree = "<group>"; };
+		CE67E75D96303106E67F70D1 /* neermoji_10_sahur.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_10_sahur.png; sourceTree = "<group>"; };
+		D1CE1730BF7DD77C5DC4F972 /* NeerMinderWatchWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NeerMinderWatchWidgets.entitlements; sourceTree = "<group>"; };
+		D64E26DC535227D6B5FAD79F /* sound_water_drop.caf */ = {isa = PBXFileReference; path = sound_water_drop.caf; sourceTree = "<group>"; };
+		D82909A007FB98F94EC4E3B5 /* NeerMinderExtendedWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeerMinderExtendedWidgets.swift; sourceTree = "<group>"; };
+		E0168442161F805CEB61731E /* neermoji_04_gym.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = neermoji_04_gym.png; sourceTree = "<group>"; };
+		E69DB1C965FB15C850E2D1DC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EB51FFCC2986182EE63A336E /* NeerMinderWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NeerMinderWidgets.entitlements; sourceTree = "<group>"; };
+		EBED05EC701553B47D38B354 /* SharingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingView.swift; sourceTree = "<group>"; };
+		EC6DC6FC959903252ADE673D /* NaturalLanguageEnhancer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaturalLanguageEnhancer.swift; sourceTree = "<group>"; };
+		F73C241D2EEDDC0E805FDB7B /* NotificationSoundsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSoundsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3CC6463CA873FFCD62E13ED3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CB7366FC72D2265D71D2FDA8 /* NeerMinderSharedLibrary in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4AA7A2B912616CAFBA0AE8A1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9D6E79D564DAE1D9E9D62A37 /* UserNotifications.framework in Frameworks */,
+				A4C8BD185F3A14958D985FC0 /* UserNotificationsUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		77EC557C876B206538A71117 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4292C68CAC2C4395E0919AC5 /* NeerMinderSharedLibrary in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C1374E417D24543020989187 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6EF742D9B5B8F6B7D41A7DB0 /* NeerMinderSharedLibrary in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0BD914199B14B6B1C46421F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A6D9DCECD233D7D9D41C66CD /* NeerMinderSharedLibrary in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		073DE5C353D2E42D7359254E /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				74475A228A8E5CABA6300901 /* CloudKitSharingManager.swift */,
+				17FD17F76C2BE845A0939C3F /* GoogleDriveSyncManager.swift */,
+				010E313B71790C20B7C02532 /* HapticsManager.swift */,
+				26F3121C137FCB6C301538D6 /* HealthKitManager.swift */,
+				B0288B4BC0D83F7E69A25E38 /* HomeQuickActionsManager.swift */,
+				B5861E2473043AD4E92C2D1C /* MotionTiltManager.swift */,
+				EC6DC6FC959903252ADE673D /* NaturalLanguageEnhancer.swift */,
+				17DD771DB6477021A6AF53AB /* ReminderManager.swift */,
+				2AC265A986EA197100C35263 /* TipJarManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		101E0FE64FA236E38CA22645 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				0933A01C6E76D5C81F6001C5 /* Debug */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		16A716E75B45DD3FA16B629D /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				573FF35BAE40AE303CBCF635 /* NeerMinderAppIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		305133DF2E3FB6358EB88852 /* NeerMinderWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				5B8A8FACEAD57DD1E9C675F9 /* Info.plist */,
+				D82909A007FB98F94EC4E3B5 /* NeerMinderExtendedWidgets.swift */,
+				EB51FFCC2986182EE63A336E /* NeerMinderWidgets.entitlements */,
+				6746DBB9C7A62372C2285905 /* NeerMinderWidgetsBundle.swift */,
+			);
+			path = NeerMinderWidgets;
+			sourceTree = "<group>";
+		};
+		39BF190682F6563C90760925 /* NeerMinderWatch */ = {
+			isa = PBXGroup;
+			children = (
+				574AA525B5666D8CF4A07C8D /* Assets.xcassets */,
+				95A0298D62175F8C34846187 /* Info.plist */,
+				9887F2DC0CDC8095EC4802DA /* NeerMinderWatch.entitlements */,
+				2EB7A8B17D6DBC96C5CAED00 /* NeerMinderWatchApp.swift */,
+			);
+			path = NeerMinderWatch;
+			sourceTree = "<group>";
+		};
+		406202CBF430BA9CDDD8AD12 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				B10873A24BFB370501364800 /* Righteous-Regular.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		478DE12720293FEBAD41DA3F /* NeerMinder */ = {
+			isa = PBXGroup;
+			children = (
+				E69DB1C965FB15C850E2D1DC /* Assets.xcassets */,
+				0622E02C0CC1E9F9A8E19681 /* Info.plist */,
+				14CD05788BC4BA4902FAABA6 /* NeerMinder.entitlements */,
+				4B35AA2D9FD94DC6D8E2919D /* NeerMinderApp.swift */,
+				406202CBF430BA9CDDD8AD12 /* Fonts */,
+				16A716E75B45DD3FA16B629D /* Intents */,
+				073DE5C353D2E42D7359254E /* Services */,
+				B3DFF66416492DEF0A885990 /* Sounds */,
+				AC9EC699C63F2D6BF8D990E6 /* Views */,
+			);
+			path = NeerMinder;
+			sourceTree = "<group>";
+		};
+		5C4DFF8C37AA9E97D45D46FA /* StickerPNGs */ = {
+			isa = PBXGroup;
+			children = (
+				C48C2F88767D661ABCF699C8 /* neermoji_01_chug.png */,
+				29E3DC28F46A688C58C7255A /* neermoji_02_think.png */,
+				917C3BF26C7557BAC2E9B42F /* neermoji_03_desert.png */,
+				E0168442161F805CEB61731E /* neermoji_04_gym.png */,
+				B3A764E59EA6B0019DA1F6FD /* neermoji_05_coffee.png */,
+				961B0D0FCAAC471B42C20312 /* neermoji_06_victory.png */,
+				998003512EA6F2C9FEF161F8 /* neermoji_08_sparkle.png */,
+				CE67E75D96303106E67F70D1 /* neermoji_10_sahur.png */,
+				4B0D82A3E0D74ACCEE837526 /* neermoji_11_fit_hydrate.png */,
+				C3BB4471B34E9694A856EADB /* neermoji_12_fit_victory.png */,
+			);
+			path = StickerPNGs;
+			sourceTree = "<group>";
+		};
+		8A374FDE247D37516F659F7A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BDBACACA21375B0280E28B66 /* UserNotifications.framework */,
+				B6495C087D36CE6A95024FA9 /* UserNotificationsUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		9E8F4D6B0DEB8F886DC17A7F /* SharedApple */ = {
+			isa = PBXGroup;
+			children = (
+				C3FD10438B24B433D2155F5C /* Assets.xcassets */,
+				6BB572C9C114987CCE04D7DB /* FluidMetaballSimulation.swift */,
+				B19D91B37F7274395C9CA22B /* NeerMinderAppState.swift */,
+				942F5629A90B4BBCD1A3BA20 /* NeerMinderFileStore.swift */,
+				74FE62A78558654B11ECFE4F /* OriginalArtworkShapes.swift */,
+				3D8832327F34B7F2C513FFB0 /* OriginalDrinkIcon.swift */,
+				729AF93726954824C3EE3F4F /* WatchSyncManager.swift */,
+			);
+			path = SharedApple;
+			sourceTree = "<group>";
+		};
+		AC9EC699C63F2D6BF8D990E6 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				6B786926EDA7C02E3C419AB6 /* CharacterSelectionSheet.swift */,
+				768987F05DAB4AF02461FA49 /* EditDrinkTypeView.swift */,
+				5C947AF7649B848A9FE71AFF /* GoogleDriveSyncView.swift */,
+				921F0A8B6A2B198A29FB2EE8 /* HandbookView.swift */,
+				1F2B0EE8926C742B9AE0B4A2 /* HistoryView.swift */,
+				96C1D5FF1E44087A12582526 /* HomeScreenSettingsView.swift */,
+				2C789D4E5B6C462BFB98EB51 /* LogDrinkSheet.swift */,
+				93B2834385422C6E7CA39CA5 /* NaturalLanguageSheet.swift */,
+				F73C241D2EEDDC0E805FDB7B /* NotificationSoundsView.swift */,
+				64BF0D91B02828565B4D5F8D /* OnboardingView.swift */,
+				A38FC39625566EEA2520A1A1 /* ReminderMessagesViews.swift */,
+				7634E820F2AA4FA66A681572 /* SettingsExtraScreens.swift */,
+				2C4C0FFCDF664C41F5C99497 /* SettingsSubScreens.swift */,
+				A064653712361BF4FB89BF2D /* SettingsView.swift */,
+				EBED05EC701553B47D38B354 /* SharingView.swift */,
+				86775571A4728FC0F6F00617 /* TipJarView.swift */,
+				955509BAC61D956B1B5408C4 /* TodayView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B021250D357EA7AA96CC5769 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1F83AA37D1EE360DF82AB0A6 /* NeerMinder.app */,
+				0717A2FE48233B217E7810E1 /* NeerMinderNotificationContent.appex */,
+				88F9555D75E857D1BD88CB08 /* NeerMinderStickers.appex */,
+				4B042CDEB33A46D189251FDF /* NeerMinderWatch.app */,
+				4F78080B636454F93C85C049 /* NeerMinderWatchWidgets.appex */,
+				147D9DDD174EE930E4FFE11C /* NeerMinderWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B3DFF66416492DEF0A885990 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				D64E26DC535227D6B5FAD79F /* sound_water_drop.caf */,
+				AD7F32236D1A0C63062D80A0 /* sound_water_pour.caf */,
+				0F8DD89726498EFB074860E9 /* sound_water_splash.caf */,
+			);
+			path = Sounds;
+			sourceTree = "<group>";
+		};
+		C7D3319A31659991221499D4 = {
+			isa = PBXGroup;
+			children = (
+				478DE12720293FEBAD41DA3F /* NeerMinder */,
+				F2BCCCCF896ACE2C3C280C87 /* NeerMinderNotificationContent */,
+				CC84FD106B3DB89E41514EC7 /* NeerMinderStickers */,
+				39BF190682F6563C90760925 /* NeerMinderWatch */,
+				CA40AE7D3EF042EAE0D6153D /* NeerMinderWatchWidgets */,
+				305133DF2E3FB6358EB88852 /* NeerMinderWidgets */,
+				101E0FE64FA236E38CA22645 /* Packages */,
+				9E8F4D6B0DEB8F886DC17A7F /* SharedApple */,
+				8A374FDE247D37516F659F7A /* Frameworks */,
+				B021250D357EA7AA96CC5769 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CA40AE7D3EF042EAE0D6153D /* NeerMinderWatchWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				6BE1977D26DEBC0E97DE7B83 /* Info.plist */,
+				D1CE1730BF7DD77C5DC4F972 /* NeerMinderWatchWidgets.entitlements */,
+				4B1BE6D69BB591EAD2324BF1 /* NeerMinderWatchWidgetsBundle.swift */,
+			);
+			path = NeerMinderWatchWidgets;
+			sourceTree = "<group>";
+		};
+		CC84FD106B3DB89E41514EC7 /* NeerMinderStickers */ = {
+			isa = PBXGroup;
+			children = (
+				8E8A67A0B8845F65DBE00FA4 /* Stickers.xcstickers */,
+				39249557AAF6144A3EF5A78F /* StickersViewController.swift */,
+				5C4DFF8C37AA9E97D45D46FA /* StickerPNGs */,
+			);
+			path = NeerMinderStickers;
+			sourceTree = "<group>";
+		};
+		F2BCCCCF896ACE2C3C280C87 /* NeerMinderNotificationContent */ = {
+			isa = PBXGroup;
+			children = (
+				6E5555CE4EA68590AB8F6794 /* Info.plist */,
+				2507CF70EA6289C72D0ACF39 /* NeerMinderNotificationContent.entitlements */,
+				16273FE4901B5341459B513A /* NotificationViewController.swift */,
+			);
+			path = NeerMinderNotificationContent;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		417837B1FB886A2E3BB7C796 /* NeerMinder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FEFFD0F590586692180326EC /* Build configuration list for PBXNativeTarget "NeerMinder" */;
+			buildPhases = (
+				210FCD08C0C3E79127F5A04D /* Sources */,
+				852B16DD0907D8B0B54C6717 /* Resources */,
+				E0BD914199B14B6B1C46421F /* Frameworks */,
+				DD5432D84BDA7AEEE3AFA845 /* Embed Foundation Extensions */,
+				0896AFD1571A8139CCA034BB /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2FBAE83924BE2F9018513A26 /* PBXTargetDependency */,
+				EF57F0A3EFB768E453527CE2 /* PBXTargetDependency */,
+				B5EB7FB6DEBAD346B7FA6BFA /* PBXTargetDependency */,
+				5BB8668605FB5B1D44D3B61D /* PBXTargetDependency */,
+			);
+			name = NeerMinder;
+			packageProductDependencies = (
+				A3A5751A29FCABF3B178CBC2 /* NeerMinderSharedLibrary */,
+			);
+			productName = NeerMinder;
+			productReference = 1F83AA37D1EE360DF82AB0A6 /* NeerMinder.app */;
+			productType = "com.apple.product-type.application";
+		};
+		873913794A8FF07F48AE6B77 /* NeerMinderWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F8BE694A98ACC3B8135F278C /* Build configuration list for PBXNativeTarget "NeerMinderWidgets" */;
+			buildPhases = (
+				E7BD661CE043897161D88594 /* Sources */,
+				C2E9C9CC478E7DA7E537A148 /* Resources */,
+				C1374E417D24543020989187 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NeerMinderWidgets;
+			packageProductDependencies = (
+				2D1DEFD37D882DF5532992E1 /* NeerMinderSharedLibrary */,
+			);
+			productName = NeerMinderWidgets;
+			productReference = 147D9DDD174EE930E4FFE11C /* NeerMinderWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A411932616D2F30B2CA4E93B /* NeerMinderWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AE80F889E9C0C55A5E7A511 /* Build configuration list for PBXNativeTarget "NeerMinderWatch" */;
+			buildPhases = (
+				F7B37BC99FABF6805F9169B6 /* Sources */,
+				3D09A179600CD98FEB88A76B /* Resources */,
+				3CC6463CA873FFCD62E13ED3 /* Frameworks */,
+				8EBAF4622A72DBB3CC855898 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7C80C26E6FC03137FAB9DD85 /* PBXTargetDependency */,
+			);
+			name = NeerMinderWatch;
+			packageProductDependencies = (
+				7B2BA5E0AE6FDA34A9677296 /* NeerMinderSharedLibrary */,
+			);
+			productName = NeerMinderWatch;
+			productReference = 4B042CDEB33A46D189251FDF /* NeerMinderWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B8EFC65EE66AA552EC5A9817 /* NeerMinderWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 98C17D483A0D4454A438EF1B /* Build configuration list for PBXNativeTarget "NeerMinderWatchWidgets" */;
+			buildPhases = (
+				2DF2504BE43EB296146837CE /* Sources */,
+				DF0B041654404D78BCA10EA0 /* Resources */,
+				77EC557C876B206538A71117 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NeerMinderWatchWidgets;
+			packageProductDependencies = (
+				20D4F936DCC4AF3FC4226D7F /* NeerMinderSharedLibrary */,
+			);
+			productName = NeerMinderWatchWidgets;
+			productReference = 4F78080B636454F93C85C049 /* NeerMinderWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BA64C5A4F5BEA29257004A07 /* NeerMinderNotificationContent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4503B1FF01BBDAD896791A4B /* Build configuration list for PBXNativeTarget "NeerMinderNotificationContent" */;
+			buildPhases = (
+				3E207CA0B2CFC6C7A65A7E5D /* Sources */,
+				5FBFC67EE70E6CA450DD24B9 /* Resources */,
+				4AA7A2B912616CAFBA0AE8A1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NeerMinderNotificationContent;
+			packageProductDependencies = (
+			);
+			productName = NeerMinderNotificationContent;
+			productReference = 0717A2FE48233B217E7810E1 /* NeerMinderNotificationContent.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		E2622412F6593366B6D0A97C /* NeerMinderStickers */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C20CA4C79C0A4E8F26A4559F /* Build configuration list for PBXNativeTarget "NeerMinderStickers" */;
+			buildPhases = (
+				BB795151BA16A6B4C9781091 /* Sources */,
+				0B2AD3CB2DCB716D9D0C3232 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NeerMinderStickers;
+			packageProductDependencies = (
+			);
+			productName = NeerMinderStickers;
+			productReference = 88F9555D75E857D1BD88CB08 /* NeerMinderStickers.appex */;
+			productType = "com.apple.product-type.app-extension.messages";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D0EE936F50B3583EE40D46D9 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					417837B1FB886A2E3BB7C796 = {
+						DevelopmentTeam = U99WN9B24L;
+						ProvisioningStyle = Automatic;
+					};
+					873913794A8FF07F48AE6B77 = {
+						DevelopmentTeam = U99WN9B24L;
+						ProvisioningStyle = Automatic;
+					};
+					A411932616D2F30B2CA4E93B = {
+						DevelopmentTeam = U99WN9B24L;
+						ProvisioningStyle = Automatic;
+					};
+					B8EFC65EE66AA552EC5A9817 = {
+						DevelopmentTeam = U99WN9B24L;
+						ProvisioningStyle = Automatic;
+					};
+					BA64C5A4F5BEA29257004A07 = {
+						DevelopmentTeam = U99WN9B24L;
+						ProvisioningStyle = Automatic;
+					};
+					E2622412F6593366B6D0A97C = {
+						DevelopmentTeam = U99WN9B24L;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 242D27A1DBA845686BEF57A5 /* Build configuration list for PBXProject "NeerMinder" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C7D3319A31659991221499D4;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				38675B2D662E57F334A89FB5 /* XCLocalSwiftPackageReference "Packages/NeerMinderShared/Debug" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B021250D357EA7AA96CC5769 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				417837B1FB886A2E3BB7C796 /* NeerMinder */,
+				873913794A8FF07F48AE6B77 /* NeerMinderWidgets */,
+				BA64C5A4F5BEA29257004A07 /* NeerMinderNotificationContent */,
+				E2622412F6593366B6D0A97C /* NeerMinderStickers */,
+				A411932616D2F30B2CA4E93B /* NeerMinderWatch */,
+				B8EFC65EE66AA552EC5A9817 /* NeerMinderWatchWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0B2AD3CB2DCB716D9D0C3232 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAC166943EF4BFBD023504B4 /* Stickers.xcstickers in Resources */,
+				C72F2989DAC9D0AAF95FED7C /* neermoji_01_chug.png in Resources */,
+				3AE20C31E27534EC2D8964CB /* neermoji_02_think.png in Resources */,
+				B5BB861EEE8D6E97D6E404B9 /* neermoji_03_desert.png in Resources */,
+				CA42937470BFBE4941D582DA /* neermoji_04_gym.png in Resources */,
+				059EAFB15DA9E29105A85598 /* neermoji_05_coffee.png in Resources */,
+				DFA3620157A786CCAAD7174B /* neermoji_06_victory.png in Resources */,
+				AF9E7F5B4FB2F4344453E554 /* neermoji_08_sparkle.png in Resources */,
+				32C938F8DEF4484188388685 /* neermoji_10_sahur.png in Resources */,
+				15B7546D3F0DE9D902BE2EF9 /* neermoji_11_fit_hydrate.png in Resources */,
+				D0D7A7A72B4B713E2CBE19FB /* neermoji_12_fit_victory.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3D09A179600CD98FEB88A76B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9063C5F69ADBA265E769EDD7 /* Assets.xcassets in Resources */,
+				562D2E8E7E3556D2E2E4FBC7 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5FBFC67EE70E6CA450DD24B9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B29BB809BA87AEB236FD5510 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		852B16DD0907D8B0B54C6717 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				512187DA05A14DF16A9F31F0 /* Assets.xcassets in Resources */,
+				1253C67F6B08FDCF69AF899A /* Assets.xcassets in Resources */,
+				CF69D30C1F181503D3BAC429 /* Righteous-Regular.ttf in Resources */,
+				4CE46A7C0129E599BFEC3DF7 /* sound_water_drop.caf in Resources */,
+				A0072A3AD04D0A09C3D862E5 /* sound_water_pour.caf in Resources */,
+				8140AAFDDB1C229FE336F6BA /* sound_water_splash.caf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C2E9C9CC478E7DA7E537A148 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3D0546923BC21D60A5FE3D00 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DF0B041654404D78BCA10EA0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0BEA8B67783BDC82005AF7E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		210FCD08C0C3E79127F5A04D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				328C4E54C53186B0B77C2135 /* CharacterSelectionSheet.swift in Sources */,
+				9E1DED9C04DD0E0B8B683D6F /* CloudKitSharingManager.swift in Sources */,
+				F91F3E1D297FDBB8209C5F24 /* EditDrinkTypeView.swift in Sources */,
+				533529700E8665432AB52070 /* FluidMetaballSimulation.swift in Sources */,
+				630D5D029581E57EA1B2BC34 /* GoogleDriveSyncManager.swift in Sources */,
+				1604BA3D4D7979C89E9E5D06 /* GoogleDriveSyncView.swift in Sources */,
+				E3455D9A0F531F74C5CF611F /* HandbookView.swift in Sources */,
+				D4A20B04A406DD84FB6B1498 /* HapticsManager.swift in Sources */,
+				FB58CD8E739C1C762A4FCB98 /* HealthKitManager.swift in Sources */,
+				E32CAFA74CEE89C7FDE5BD38 /* HistoryView.swift in Sources */,
+				53F58C21BA1475B95FBE6EA7 /* HomeQuickActionsManager.swift in Sources */,
+				07423DCB3AF1D0585CF759BE /* HomeScreenSettingsView.swift in Sources */,
+				3F4D9C585817050648CC08BD /* LogDrinkSheet.swift in Sources */,
+				4E1E0D70C2BE03EDAE1FBF8F /* MotionTiltManager.swift in Sources */,
+				889AD5B1303DE6AD4EDFAFC7 /* NaturalLanguageEnhancer.swift in Sources */,
+				454CA0A158A2DB35B3C7CAFD /* NaturalLanguageSheet.swift in Sources */,
+				2847167A2E5400DF0C800061 /* NeerMinderApp.swift in Sources */,
+				7C9630D19D066DBB498A7928 /* NeerMinderAppIntents.swift in Sources */,
+				20FC1095CA9C20F887F12A15 /* NeerMinderAppState.swift in Sources */,
+				D3380A428B81AD228FF4972C /* NeerMinderFileStore.swift in Sources */,
+				9F7AD6DE6183FE64BAB67F35 /* NotificationSoundsView.swift in Sources */,
+				5997582881A7BF08D3D271CE /* OnboardingView.swift in Sources */,
+				446C312DF667BC8E1AC51553 /* OriginalArtworkShapes.swift in Sources */,
+				ECDCE164DFDA5D99DEE9921B /* OriginalDrinkIcon.swift in Sources */,
+				F6D72C41631CAFC6516A2D59 /* ReminderManager.swift in Sources */,
+				CED03BEBBE15270926D9D51A /* ReminderMessagesViews.swift in Sources */,
+				B8710AA5FE9EC916B2F8BAA3 /* SettingsExtraScreens.swift in Sources */,
+				FCCFC5570B73D7ECBA1E73BC /* SettingsSubScreens.swift in Sources */,
+				442C201521FC95452B03EEEF /* SettingsView.swift in Sources */,
+				EDAE80AF06655D8786C10C05 /* SharingView.swift in Sources */,
+				82DB43471F7B7CB93FA4A896 /* TipJarManager.swift in Sources */,
+				3294C8100F38E0BBD11E206E /* TipJarView.swift in Sources */,
+				35471EE113FA2653CEA54345 /* TodayView.swift in Sources */,
+				BF51570A6B6A2961AD7F1C02 /* WatchSyncManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2DF2504BE43EB296146837CE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4F0867BC28E36CB4493AFE6 /* FluidMetaballSimulation.swift in Sources */,
+				08EE4A02F9410297C63BE4FE /* NeerMinderAppState.swift in Sources */,
+				3FF054036400829EDE888DB4 /* NeerMinderFileStore.swift in Sources */,
+				3A5C6B3F5A18FFEEBD31C7F0 /* NeerMinderWatchWidgetsBundle.swift in Sources */,
+				9FA7A14E5324FEB91226EDBC /* OriginalArtworkShapes.swift in Sources */,
+				A3D4ACC52BE266CED0B4BFF4 /* OriginalDrinkIcon.swift in Sources */,
+				848548F9EE16DD45C54D4572 /* WatchSyncManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3E207CA0B2CFC6C7A65A7E5D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				250F2BF67ECC3CD30C5D1195 /* NotificationViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB795151BA16A6B4C9781091 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1C77F85C5242F10E820156B /* StickersViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7BD661CE043897161D88594 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3807DED72EEEE2A0357C7DB7 /* FluidMetaballSimulation.swift in Sources */,
+				875926C02C5B6AE782FD10CC /* NeerMinderAppState.swift in Sources */,
+				91230D2189C3CFF458FEE49B /* NeerMinderExtendedWidgets.swift in Sources */,
+				599AD41658BFD2F2886BB8CC /* NeerMinderFileStore.swift in Sources */,
+				0E7B9C8DEE86EE694246615C /* NeerMinderWidgetsBundle.swift in Sources */,
+				737CB754E56E7BC32A01F8D5 /* OriginalArtworkShapes.swift in Sources */,
+				16B43A5B9A43B2D37E39B94E /* OriginalDrinkIcon.swift in Sources */,
+				12E58466AED02551373C1166 /* WatchSyncManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7B37BC99FABF6805F9169B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F6778ECD91A83A5C9CDA13FA /* FluidMetaballSimulation.swift in Sources */,
+				0F5BA359C24B2D1AD9105FBB /* NeerMinderAppState.swift in Sources */,
+				CB348D03C6B594919C8700C6 /* NeerMinderFileStore.swift in Sources */,
+				82E1B7318D41192417C598A8 /* NeerMinderWatchApp.swift in Sources */,
+				246CD9F346253E17E34ED5DF /* OriginalArtworkShapes.swift in Sources */,
+				34F99E51189F72FAC5DE01F4 /* OriginalDrinkIcon.swift in Sources */,
+				27166061F487C1244AF394A0 /* WatchSyncManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2FBAE83924BE2F9018513A26 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 873913794A8FF07F48AE6B77 /* NeerMinderWidgets */;
+			targetProxy = 6EA69B6808BDC52F1142C72B /* PBXContainerItemProxy */;
+		};
+		5BB8668605FB5B1D44D3B61D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E2622412F6593366B6D0A97C /* NeerMinderStickers */;
+			targetProxy = A60423A4E0FBF6CFF179A2AC /* PBXContainerItemProxy */;
+		};
+		7C80C26E6FC03137FAB9DD85 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B8EFC65EE66AA552EC5A9817 /* NeerMinderWatchWidgets */;
+			targetProxy = CA93ED05A9EB57EAE45EB6BF /* PBXContainerItemProxy */;
+		};
+		B5EB7FB6DEBAD346B7FA6BFA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BA64C5A4F5BEA29257004A07 /* NeerMinderNotificationContent */;
+			targetProxy = 6764322F053DC77F2F878906 /* PBXContainerItemProxy */;
+		};
+		EF57F0A3EFB768E453527CE2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A411932616D2F30B2CA4E93B /* NeerMinderWatch */;
+			targetProxy = 319D8A3498EE2E60FD537BFB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1F90AF8D30C135105E459D3A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = NeerMinder/NeerMinder.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NeerMinder/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		24196FF0E3015DEAE0FB4F5A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NeerMinderWatchWidgets/NeerMinderWatchWidgets.entitlements;
+				INFOPLIST_FILE = NeerMinderWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.watchkitapp.widgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		2B8E7F4D1D696B196709DBF8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				INFOPLIST_FILE = NeerMinderStickers/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.stickers;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3FFA6A01CCC2F6F848A16B26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				INFOPLIST_FILE = NeerMinderStickers/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.stickers;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		670AA0604564C0BFF8157D2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 10;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = U99WN9B24L;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		71FF978B9F8601B4FDCB2167 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NeerMinderNotificationContent/NeerMinderNotificationContent.entitlements;
+				INFOPLIST_FILE = NeerMinderNotificationContent/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,UserNotifications",
+					"-Wl,-needed_framework,UserNotificationsUI",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.notificationcontent;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B838C302AEB8866BA5D4FD08 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NeerMinderWatchWidgets/NeerMinderWatchWidgets.entitlements;
+				INFOPLIST_FILE = NeerMinderWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.watchkitapp.widgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		CAF68ED9F4820611CD309E47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NeerMinderNotificationContent/NeerMinderNotificationContent.entitlements;
+				INFOPLIST_FILE = NeerMinderNotificationContent/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,UserNotifications",
+					"-Wl,-needed_framework,UserNotificationsUI",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.notificationcontent;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CF2002044B73506E3583F98B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NeerMinderWidgets/NeerMinderWidgets.entitlements;
+				INFOPLIST_FILE = NeerMinderWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CFB12E605307A330C3B5839E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NeerMinderWatch/NeerMinderWatch.entitlements;
+				INFOPLIST_FILE = NeerMinderWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		D315819F65C3BC5503225F07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = NeerMinder/NeerMinder.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NeerMinder/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E5821158F9E4B416B5C9A7B8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NeerMinderWidgets/NeerMinderWidgets.entitlements;
+				INFOPLIST_FILE = NeerMinderWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F8F347D16DD5964A4E334BA8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NeerMinderWatch/NeerMinderWatch.entitlements;
+				INFOPLIST_FILE = NeerMinderWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = llc.vibin.neerminder.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		FAC683A79B8580A43ED837FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 10;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = U99WN9B24L;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				"EXCLUDED_ARCHS[sdk=watchsimulator*]" = x86_64;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 6.0;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1AE80F889E9C0C55A5E7A511 /* Build configuration list for PBXNativeTarget "NeerMinderWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CFB12E605307A330C3B5839E /* Debug */,
+				F8F347D16DD5964A4E334BA8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		242D27A1DBA845686BEF57A5 /* Build configuration list for PBXProject "NeerMinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				670AA0604564C0BFF8157D2C /* Debug */,
+				FAC683A79B8580A43ED837FB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4503B1FF01BBDAD896791A4B /* Build configuration list for PBXNativeTarget "NeerMinderNotificationContent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				71FF978B9F8601B4FDCB2167 /* Debug */,
+				CAF68ED9F4820611CD309E47 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		98C17D483A0D4454A438EF1B /* Build configuration list for PBXNativeTarget "NeerMinderWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B838C302AEB8866BA5D4FD08 /* Debug */,
+				24196FF0E3015DEAE0FB4F5A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C20CA4C79C0A4E8F26A4559F /* Build configuration list for PBXNativeTarget "NeerMinderStickers" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2B8E7F4D1D696B196709DBF8 /* Debug */,
+				3FFA6A01CCC2F6F848A16B26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F8BE694A98ACC3B8135F278C /* Build configuration list for PBXNativeTarget "NeerMinderWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5821158F9E4B416B5C9A7B8 /* Debug */,
+				CF2002044B73506E3583F98B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FEFFD0F590586692180326EC /* Build configuration list for PBXNativeTarget "NeerMinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D315819F65C3BC5503225F07 /* Debug */,
+				1F90AF8D30C135105E459D3A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		38675B2D662E57F334A89FB5 /* XCLocalSwiftPackageReference "Packages/NeerMinderShared/Debug" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NeerMinderShared/Debug;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		20D4F936DCC4AF3FC4226D7F /* NeerMinderSharedLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NeerMinderSharedLibrary;
+		};
+		2D1DEFD37D882DF5532992E1 /* NeerMinderSharedLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NeerMinderSharedLibrary;
+		};
+		7B2BA5E0AE6FDA34A9677296 /* NeerMinderSharedLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NeerMinderSharedLibrary;
+		};
+		A3A5751A29FCABF3B178CBC2 /* NeerMinderSharedLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NeerMinderSharedLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D0EE936F50B3583EE40D46D9 /* Project object */;
+}

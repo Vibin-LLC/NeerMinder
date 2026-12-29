@@ -1,0 +1,15 @@
+{
+  "images" : [
+    {
+      "filename" : "char_robot_retro_mask.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "template-rendering-intent" : "template"
+  }
+}

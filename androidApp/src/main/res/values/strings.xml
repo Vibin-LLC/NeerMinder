@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NeerMinder</string>
+    <string name="shortcut_quick_water_short">+8oz Water</string>
+    <string name="shortcut_quick_water_long">Quick Log 8 oz Water</string>
+    <string name="shortcut_nl_short">Smart Log</string>
+    <string name="shortcut_nl_long">Voice &amp; Natural Language Log</string>
+    <string name="shortcut_history_short">History</string>
+    <string name="shortcut_history_long">View Hydration History</string>
+</resources>

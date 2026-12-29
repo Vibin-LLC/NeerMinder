@@ -1,0 +1,70 @@
+# Local reference assets (NEVER commit third-party screenshots)
+Refersnce Shots/
+reference_shots/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Gradle & Kotlin
+.gradle/
+build/
+**/build/
+local.properties
+.kotlin/
+*.hprof
+captures/
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+.cxx/
+
+# Xcode & Swift
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+*.xcuserstate
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Generated Swift Export / SwiftPM build outputs
+apple/Packages/NeerMinderShared/
+
+# Generated Store Assets (reproducible via store-assets/capture.sh + render.mjs)
+store-assets/raw/
+store-assets/rendered/
+store-assets/.tmp_html/
+
+# Keys & Secrets
+.appstoreconnect/
+*.p8
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.cer
+google-services.json
+.env
+.env.*
