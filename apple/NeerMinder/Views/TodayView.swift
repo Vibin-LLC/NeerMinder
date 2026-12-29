@@ -89,97 +89,101 @@ struct TodayView: View {
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 14) {
-                topBar
-                    .padding(.horizontal, isPadLayout ? 28 : 18)
-                    .padding(.top, isPadLayout ? 14 : 6)
+            ZStack(alignment: .top) {
+                VStack(spacing: 14) {
+                    if overhydration.severity != .NONE, let msg = overhydration.message {
+                        overhydrationBanner(message: msg)
+                            .frame(maxWidth: isPadLayout ? 620 : .infinity)
+                            .padding(.horizontal, 18)
+                            .padding(.top, isPadLayout ? 80 : 76)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
 
-                if overhydration.severity != .NONE, let msg = overhydration.message {
-                    overhydrationBanner(message: msg)
-                        .frame(maxWidth: isPadLayout ? 620 : .infinity)
-                        .padding(.horizontal, 18)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
+                    Spacer(minLength: isPadLayout ? 20 : 12)
 
-                Spacer(minLength: 4)
+                    // Properly proportioned original character / vessel with true 360° gravity tilt, pour physics & optional Water Level Indicator!
+                    ZStack {
+                        TiltLiquidVesselView(
+                            progress: summary.progressRatio,
+                            style: homeLayout == "ring" ? .RINGS : (profile.homeDisplayStyle == .RINGS ? .SILHOUETTE : profile.homeDisplayStyle),
+                            silhouette: profile.silhouetteVariant,
+                            characterId: profile.selectedCharacterId,
+                            segments: activeFillSegments,
+                            accentColor: appState.accentColor,
+                            tiltAngle: profile.tiltPhysicsEnabled ? motion.tiltAngle : 0.0,
+                            splashEnergy: motion.splashEnergy,
+                            enable360Physics: profile.tiltPhysicsEnabled,
+                            gravityX: motion.gravityX,
+                            gravityY: motion.gravityY,
+                            userAccelX: motion.userAccelX,
+                            userAccelY: motion.userAccelY,
+                            pourTrigger: fillFromBottom ? 0 : appState.splashTrigger,
+                            pourColor: Color(argbHex: appState.lastLoggedDrinkColorHex)
+                        )
 
-                // Properly proportioned original character / vessel with true 360° gravity tilt, pour physics & optional Water Level Indicator!
-                ZStack {
-                    TiltLiquidVesselView(
-                        progress: summary.progressRatio,
-                        style: homeLayout == "ring" ? .RINGS : (profile.homeDisplayStyle == .RINGS ? .SILHOUETTE : profile.homeDisplayStyle),
-                        silhouette: profile.silhouetteVariant,
-                        characterId: profile.selectedCharacterId,
-                        segments: activeFillSegments,
-                        accentColor: appState.accentColor,
-                        tiltAngle: profile.tiltPhysicsEnabled ? motion.tiltAngle : 0.0,
-                        splashEnergy: motion.splashEnergy,
-                        enable360Physics: profile.tiltPhysicsEnabled,
-                        gravityX: motion.gravityX,
-                        gravityY: motion.gravityY,
-                        userAccelX: motion.userAccelX,
-                        userAccelY: motion.userAccelY,
-                        pourTrigger: fillFromBottom ? 0 : appState.splashTrigger,
-                        pourColor: Color(argbHex: appState.lastLoggedDrinkColorHex)
-                    )
+                        if waterLevelIndicator && homeLayout != "ring" {
+                            GeometryReader { geo in
+                                let y = geo.size.height * (1.0 - expectedTimeOfDayProgress)
+                                HStack(spacing: 4) {
+                                    Path { p in
+                                        p.move(to: CGPoint(x: 0, y: 0))
+                                        p.addLine(to: CGPoint(x: geo.size.width - 42, y: 0))
+                                    }
+                                    .stroke(appState.accentColor.opacity(0.75), style: StrokeStyle(lineWidth: 1.8, dash: [4, 4]))
+                                    .frame(height: 2)
 
-                    if waterLevelIndicator && homeLayout != "ring" {
-                        GeometryReader { geo in
-                            let y = geo.size.height * (1.0 - expectedTimeOfDayProgress)
-                            HStack(spacing: 4) {
-                                Path { p in
-                                    p.move(to: CGPoint(x: 0, y: 0))
-                                    p.addLine(to: CGPoint(x: geo.size.width - 42, y: 0))
+                                    Text("\(Int((expectedTimeOfDayProgress * 100).rounded()))%")
+                                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                                        .foregroundStyle(appState.accentColor)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 2)
+                                        .background(.ultraThinMaterial, in: Capsule())
                                 }
-                                .stroke(appState.accentColor.opacity(0.75), style: StrokeStyle(lineWidth: 1.8, dash: [4, 4]))
-                                .frame(height: 2)
-
-                                Text("\(Int((expectedTimeOfDayProgress * 100).rounded()))%")
-                                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                                    .foregroundStyle(appState.accentColor)
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 2)
-                                    .background(.ultraThinMaterial, in: Capsule())
+                                .position(x: geo.size.width / 2, y: min(geo.size.height - 14, max(14, y)))
                             }
-                            .position(x: geo.size.width / 2, y: min(geo.size.height - 14, max(14, y)))
+                            .allowsHitTesting(false)
                         }
-                        .allowsHitTesting(false)
                     }
-                }
-                .frame(maxWidth: isPadLayout ? 340 : 230, maxHeight: isPadLayout ? 540 : 400)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    HapticsManager.shared.playLightTap(enabled: profile.hapticsEnabled)
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.76)) {
-                        showQuickCupsMenu.toggle()
-                    }
-                }
-                .contextMenu {
-                    Button {
-                        HapticsManager.shared.playLightTap(enabled: profile.hapticsEnabled)
-                        showCharacterSheet = true
-                    } label: {
-                        Label("Change Character", systemImage: "person.crop.square.fill")
-                    }
-                }
-
-                Spacer(minLength: 8)
-
-                // Exact height reservation for the floating actionControlsRow above the blur veil
-                Color.clear
-                    .frame(height: 66)
-                    .padding(.bottom, 8)
-
-                // Progress Footer (tap to inspect today's log)
-                progressFooter
-                    .frame(maxWidth: isPadLayout ? 640 : .infinity)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, isPadLayout ? 22 : 14)
+                    .frame(maxWidth: isPadLayout ? 360 : 250, maxHeight: isPadLayout ? 560 : 440)
                     .contentShape(Rectangle())
                     .onTapGesture {
                         HapticsManager.shared.playLightTap(enabled: profile.hapticsEnabled)
-                        showTodayLogsSheet = true
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.76)) {
+                            showQuickCupsMenu.toggle()
+                        }
                     }
+                    .contextMenu {
+                        Button {
+                            HapticsManager.shared.playLightTap(enabled: profile.hapticsEnabled)
+                            showCharacterSheet = true
+                        } label: {
+                            Label("Change Character", systemImage: "person.crop.square.fill")
+                        }
+                    }
+
+                    Spacer(minLength: 8)
+
+                    // Exact height reservation for the floating actionControlsRow above the blur veil
+                    Color.clear
+                        .frame(height: 66)
+                        .padding(.bottom, 8)
+
+                    // Progress Footer (tap to inspect today's log)
+                    progressFooter
+                        .frame(maxWidth: isPadLayout ? 640 : .infinity)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, isPadLayout ? 22 : 14)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            HapticsManager.shared.playLightTap(enabled: profile.hapticsEnabled)
+                            showTodayLogsSheet = true
+                        }
+                }
+
+                // Floating top controls (date badge top-left, action stack top-right) so adding side buttons never shrinks the center character
+                topBar
+                    .padding(.horizontal, isPadLayout ? 28 : 18)
+                    .padding(.top, isPadLayout ? 14 : 6)
             }
             .blur(radius: showQuickCupsMenu ? 8 : 0)
             .animation(.easeOut(duration: 0.22), value: showQuickCupsMenu)

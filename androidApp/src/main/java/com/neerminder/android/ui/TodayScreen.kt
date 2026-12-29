@@ -5,15 +5,11 @@ import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -21,22 +17,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
@@ -52,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
 import com.neerminder.android.data.NeerMinderAndroidController
 import com.neerminder.android.services.HapticsController
 import com.neerminder.android.services.rememberMotionFluidState
@@ -168,324 +164,599 @@ fun TodayScreen(
         onAfterLog(entry)
     }
 
+    var footerAppeared by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(60)
+        footerAppeared = true
+    }
+
+    val quickCups = snapshot.cups.take(4)
+    val latestShowMenu by rememberUpdatedState(showQuickCupsMenu)
+    val latestCups by rememberUpdatedState(quickCups)
+    val characterInteraction = remember { MutableInteractionSource() }
+    val backdropInteraction = remember { MutableInteractionSource() }
+    val footerInteraction = remember { MutableInteractionSource() }
+
+    val wheelExpand by animateFloatAsState(
+        targetValue = if (showQuickCupsMenu) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessMediumLow),
+        label = "wheel_expand"
+    )
+
+    val hoveredLabel = remember(hoveredBubbleId, quickCups, snapshot.allDrinks, profile.unitSystem) {
+        when (val id = hoveredBubbleId) {
+            null -> null
+            voiceBubbleId -> "Voice Log"
+            else -> quickCups.firstOrNull { it.id == id }?.let { cup ->
+                val d = DefaultCatalog.findDrink(cup.defaultDrinkTypeId, snapshot.allDrinks)
+                "${d.name} · ${fmt(cup.volumeMl)}"
+            }
+        }
+    }
+
+    @Composable
+    fun ProgressFooterContent(interactive: Boolean) {
+        val displayVolume = if (footerAppeared) summary.totalEffectiveHydrationMl else 0.0
+        val displayPercent = if (footerAppeared) summary.progressPercent else 0
+        val displayRatio = if (footerAppeared) summary.progressRatio.toFloat().coerceIn(0f, 1f) else 0f
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (interactive) {
+                        Modifier.clickable(
+                            interactionSource = footerInteraction,
+                            indication = null
+                        ) {
+                            HapticsController.playLightTap(context, profile.hapticsEnabled)
+                            showTodayDrawer = true
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(bottom = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                NumericFlipText(
+                    text = "${fmt(displayVolume)} • $displayPercent%",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (summary.goalMet) "Goal Reached!" else "Remaining: ${fmt(summary.remainingMl)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (summary.goalMet) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            SmoothCapsuleProgressBar(
+                progress = displayRatio,
+                color = accent,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                height = 11.dp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        accent.copy(alpha = 0.07f),
+                        accent.copy(alpha = 0.06f),
                         MaterialTheme.colorScheme.background,
-                        accent.copy(alpha = 0.03f)
+                        accent.copy(alpha = 0.025f)
                     )
                 )
             )
     ) {
-        Column(
+        // LAYER 1: Main Home Content (character + floating top corner controls + progress footer)
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .then(if (showQuickCupsMenu) Modifier.blur(8.dp) else Modifier)
+                .padding(horizontal = 18.dp, vertical = 10.dp)
         ) {
-            // Compact Top Bar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+            // Centered full-height column so the character stays large and is NEVER squished by side buttons
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val today = remember { LocalDate.now() }
-                val timeStr = remember { LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a")) }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (overhydration.severity != OverhydrationSeverity.NONE && overhydration.message != null) {
+                    Spacer(Modifier.height(74.dp))
                     Surface(
-                        shape = RoundedCornerShape(13.dp),
-                        tonalElevation = 3.dp,
-                        shadowElevation = 2.dp,
-                        modifier = Modifier.clickable {
-                            HapticsController.playLightTap(context, profile.hapticsEnabled)
-                            onOpenHistory()
-                        }
+                        color = Color(0xFFFFF3E0),
+                        contentColor = Color(0xFFE65100),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(
-                            modifier = Modifier.width(60.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            modifier = Modifier.padding(11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(Icons.Rounded.Warning, contentDescription = null)
+                            Text(overhydration.message!!, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                } else {
+                    Spacer(Modifier.height(10.dp))
+                }
+
+                // Large, generously sized original character / vessel (zero ripple on tap/long-press!)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TiltLiquidVessel(
+                        progress = summary.progressRatio,
+                        style = profile.homeDisplayStyle,
+                        silhouette = profile.silhouetteVariant,
+                        characterId = profile.selectedCharacterId,
+                        segments = summary.segments,
+                        accentColor = accent,
+                        tiltAngle = motionFluid.tiltAngle,
+                        splashEnergy = splashEnergy,
+                        enable360Physics = profile.tiltPhysicsEnabled,
+                        gravityX = motionFluid.gravityX,
+                        gravityY = motionFluid.gravityY,
+                        accelX = motionFluid.accelX,
+                        accelY = motionFluid.accelY,
+                        pourTrigger = splashNonce,
+                        pourColor = lastLoggedColor,
+                        modifier = Modifier
+                            .fillMaxHeight(0.92f)
+                            .widthIn(min = 210.dp, max = 270.dp)
+                            .heightIn(min = 320.dp, max = 460.dp)
+                            .combinedClickable(
+                                interactionSource = characterInteraction,
+                                indication = null,
+                                onClick = {
+                                    HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                    showQuickCupsMenu = !showQuickCupsMenu
+                                },
+                                onLongClick = {
+                                    HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                    showCharacterMenu = true
+                                }
+                            )
+                    )
+                    DropdownMenu(
+                        expanded = showCharacterMenu,
+                        onDismissRequest = { showCharacterMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Change Character") },
+                            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+                            onClick = {
+                                showCharacterMenu = false
+                                showCharacterPicker = true
+                            }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                // Exact vertical reservation for the floating + / ≡ row in Layer 3
+                Spacer(Modifier.height(66.dp))
+
+                Spacer(Modifier.height(14.dp))
+
+                ProgressFooterContent(interactive = true)
+            }
+
+            // Floating Top-Left Calendar Badge (never pushes character down!)
+            val today = remember { LocalDate.now() }
+            val timeStr = remember { LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a")) }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.align(Alignment.TopStart)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(13.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                    modifier = Modifier.clickable {
+                        HapticsController.playLightTap(context, profile.hapticsEnabled)
+                        onOpenHistory()
+                    }
+                ) {
+                    Column(
+                        modifier = Modifier.width(60.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = today.dayOfMonth.toString(),
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(accent)
+                                .padding(vertical = 3.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = today.dayOfMonth.toString(),
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(vertical = 4.dp)
+                                text = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
                             )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(accent)
-                                    .padding(vertical = 3.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White
-                                )
-                            }
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = timeStr,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
-
-                // Tight, refined top-right buttons
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalIconButton(
-                        onClick = {
-                            HapticsController.playLightTap(context, profile.hapticsEnabled)
-                            showNlFullScreen = true
-                        },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.AutoAwesome,
-                            contentDescription = "Smart voice and text log",
-                            tint = accent,
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-
-                    FilledTonalIconButton(
-                        onClick = {
-                            val shareText = "I'm at ${summary.progressPercent}% (${fmt(summary.totalEffectiveHydrationMl)} / ${fmt(summary.goalMl)}) of my daily hydration goal in NeerMinder! 💧"
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(intent, "Share Progress"))
-                        },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Share,
-                            contentDescription = "Share progress",
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    FilledTonalIconButton(
-                        onClick = {
-                            HapticsController.playLightTap(context, profile.hapticsEnabled)
-                            showTipJarDialog = true
-                        },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Favorite,
-                            contentDescription = "Open Tip Jar",
-                            tint = Color(0xFFEC4899),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-
-            if (overhydration.severity != OverhydrationSeverity.NONE && overhydration.message != null) {
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    color = Color(0xFFFFF3E0),
-                    contentColor = Color(0xFFE65100),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(11.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(Icons.Rounded.Warning, contentDescription = null)
-                        Text(overhydration.message!!, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            // Properly proportioned original character / vessel with true 360° gravity tilt & pouring drop physics!
-            Box {
-                TiltLiquidVessel(
-                    progress = summary.progressRatio,
-                    style = profile.homeDisplayStyle,
-                    silhouette = profile.silhouetteVariant,
-                    characterId = profile.selectedCharacterId,
-                    segments = summary.segments,
-                    accentColor = accent,
-                    tiltAngle = motionFluid.tiltAngle,
-                    splashEnergy = splashEnergy,
-                    enable360Physics = profile.tiltPhysicsEnabled,
-                    gravityX = motionFluid.gravityX,
-                    gravityY = motionFluid.gravityY,
-                    accelX = motionFluid.accelX,
-                    accelY = motionFluid.accelY,
-                    pourTrigger = splashNonce,
-                    pourColor = lastLoggedColor,
-                    modifier = Modifier
-                        .width(210.dp)
-                        .height(330.dp)
-                        .combinedClickable(
-                            onClick = {
-                                HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                showQuickCupsMenu = !showQuickCupsMenu
-                            },
-                            onLongClick = {
-                                HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                showCharacterMenu = true
-                            }
-                        )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = timeStr,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                DropdownMenu(
-                    expanded = showCharacterMenu,
-                    onDismissRequest = { showCharacterMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Change Character") },
-                        leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
-                        onClick = {
-                            showCharacterMenu = false
-                            showCharacterPicker = true
-                        }
-                    )
-                }
             }
 
-            Spacer(Modifier.weight(1f))
-
-            // Main + (Radial Quick Cups) and ≡ (Full-Screen Other Drinks)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Floating Top-Right Action Buttons (Smart Log, Share, Tip Jar — never pushes character down!)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.align(Alignment.TopEnd)
             ) {
-                // Balanced leading spacer so the central + button stays centered opposite the ≡ button
-                Spacer(Modifier.size(44.dp))
-
-                val quickCups = snapshot.cups.take(4)
-                val latestShowMenu by rememberUpdatedState(showQuickCupsMenu)
-                val latestCups by rememberUpdatedState(quickCups)
-
-                // Central + button supporting BOTH tap-to-open AND long-press -> drag -> release quick log!
-                Surface(
-                    shape = CircleShape,
-                    color = accent,
-                    shadowElevation = 8.dp,
-                    modifier = Modifier
-                        .size(66.dp)
-                        .pointerInput(Unit) {
-                            val halfSize = size.width / 2f
-                            awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                var dragging = false
-                                var activeHover: String? = null
-                                val holdJob = gestureScope.launch {
-                                    delay(190L)
-                                    if (!latestShowMenu) {
-                                        dragging = true
-                                        isDragSelecting = true
-                                        showQuickCupsMenu = true
-                                        HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                    }
-                                }
-
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                    if (!change.pressed) {
-                                        holdJob.cancel()
-                                        if (dragging) {
-                                            val chosen = activeHover
-                                            isDragSelecting = false
-                                            hoveredBubbleId = null
-                                            showQuickCupsMenu = false
-                                            if (chosen == voiceBubbleId) {
-                                                HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                                showNlFullScreen = true
-                                            } else if (chosen != null) {
-                                                latestCups.firstOrNull { it.id == chosen }?.let { cup ->
-                                                    val entry = controller.logCup(cup.id)
-                                                    triggerLogFeedback(entry)
-                                                }
-                                            }
-                                        } else {
-                                            HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                            showQuickCupsMenu = !latestShowMenu
-                                        }
-                                        break
-                                    }
-
-                                    val dx = change.position.x - halfSize
-                                    val dy = change.position.y - halfSize
-                                    val distCenter = hypot(dx, dy)
-
-                                    if (!dragging && distCenter > 48f) {
-                                        holdJob.cancel()
-                                        dragging = true
-                                        isDragSelecting = true
-                                        if (!latestShowMenu) {
-                                            showQuickCupsMenu = true
-                                            HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                        }
-                                    }
-
-                                    if (dragging) {
-                                        change.consume()
-                                        val nextHover = if (distCenter < 85f || distCenter > orbitRadiusPx * 2.1f) {
-                                            null
-                                        } else {
-                                            var bestId: String? = null
-                                            var bestDist = orbitRadiusPx * 0.72f
-                                            latestCups.forEachIndexed { idx, cup ->
-                                                val rad = cupAngles[idx % cupAngles.size] * PI / 180.0
-                                                val bx = (cos(rad) * orbitRadiusPx).toFloat()
-                                                val by = (sin(rad) * orbitRadiusPx).toFloat()
-                                                val d = hypot(dx - bx, dy - by)
-                                                if (d < bestDist) {
-                                                    bestDist = d
-                                                    bestId = cup.id
-                                                }
-                                            }
-                                            val vRad = voiceAngle * PI / 180.0
-                                            val vd = hypot(dx - (cos(vRad) * orbitRadiusPx).toFloat(), dy - (sin(vRad) * orbitRadiusPx).toFloat())
-                                            if (vd < bestDist) bestId = voiceBubbleId
-                                            bestId
-                                        }
-                                        if (nextHover != activeHover) {
-                                            activeHover = nextHover
-                                            hoveredBubbleId = nextHover
-                                            if (nextHover != null) {
-                                                HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                val sideBtnColors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+                FilledTonalIconButton(
+                    onClick = {
+                        HapticsController.playLightTap(context, profile.hapticsEnabled)
+                        showNlFullScreen = true
+                    },
+                    colors = sideBtnColors,
+                    modifier = Modifier.size(40.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Rounded.Add,
-                            contentDescription = "Quick add cups — tap or hold and slide",
-                            tint = Color.White,
-                            modifier = Modifier.size(30.dp).rotate(plusRotation)
-                        )
-                    }
+                    Icon(
+                        Icons.Rounded.AutoAwesome,
+                        contentDescription = "Smart voice and text log",
+                        tint = accent,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+
+                FilledTonalIconButton(
+                    onClick = {
+                        val shareText = "I'm at ${summary.progressPercent}% (${fmt(summary.totalEffectiveHydrationMl)} / ${fmt(summary.goalMl)}) of my daily hydration goal in NeerMinder! 💧"
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(intent, "Share Progress"))
+                    },
+                    colors = sideBtnColors,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.Share,
+                        contentDescription = "Share progress",
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
 
                 FilledTonalIconButton(
                     onClick = {
                         HapticsController.playLightTap(context, profile.hapticsEnabled)
-                        showOtherDrinksFullScreen = true
+                        showTipJarDialog = true
                     },
-                    modifier = Modifier.size(44.dp)
+                    colors = sideBtnColors,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.Favorite,
+                        contentDescription = "Open Tip Jar",
+                        tint = Color(0xFFEC4899),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
+
+        // LAYER 2: Clean translucent backdrop veil (ZERO ripple on dismiss!)
+        AnimatedVisibility(
+            visible = showQuickCupsMenu,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.fillMaxSize().zIndex(5f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.56f))
+                    .clickable(
+                        interactionSource = backdropInteraction,
+                        indication = null
+                    ) {
+                        showQuickCupsMenu = false
+                    }
+            )
+        }
+
+        // LAYER 3: Unblurred + / × button anchored in exact same position with radial quick-cup wheel springing right out of it!
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+                .zIndex(10f),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.weight(1f))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(Modifier.size(44.dp))
+
+                // Anchor Box centered directly on the 66dp + button so orbital bubbles expand right out of its center!
+                Box(contentAlignment = Alignment.Center) {
+                    // Live floating hover label pill while drag-selecting
+                    if (isDragSelecting && hoveredLabel != null) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surface,
+                            shadowElevation = 6.dp,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.offset(y = (-156).dp)
+                        ) {
+                            Text(
+                                text = hoveredLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+
+                    // 4 Quick Cup bubbles + Voice Log bubble smoothly springing from (0,0) to orbital positions
+                    if (wheelExpand > 0.01f) {
+                        quickCups.forEachIndexed { idx, cup ->
+                            val rad = cupAngles[idx % cupAngles.size] * PI / 180.0
+                            val dx = (cos(rad) * orbitRadiusPx * wheelExpand).roundToInt()
+                            val dy = (sin(rad) * orbitRadiusPx * wheelExpand).roundToInt()
+                            val drink = DefaultCatalog.findDrink(cup.defaultDrinkTypeId, snapshot.allDrinks)
+                            val bubbleColor = Color(drink.colorHex)
+                            val isHovered = hoveredBubbleId == cup.id
+                            val hoverScale by animateFloatAsState(
+                                targetValue = if (isHovered) 1.24f else if (hoveredBubbleId != null) 0.90f else 1f,
+                                animationSpec = spring(dampingRatio = 0.68f),
+                                label = "cup_hover_scale"
+                            )
+                            val combinedScale = (0.25f + 0.75f * wheelExpand) * hoverScale
+
+                            Surface(
+                                shape = CircleShape,
+                                color = bubbleColor,
+                                border = if (isHovered) BorderStroke(3.dp, Color.White) else null,
+                                shadowElevation = if (isHovered) 14.dp else 8.dp,
+                                modifier = Modifier
+                                    .offset { IntOffset(dx, dy) }
+                                    .scale(combinedScale)
+                                    .alpha(wheelExpand.coerceIn(0f, 1f))
+                                    .zIndex(if (isHovered) 5f else 1f)
+                                    .size(66.dp)
+                                    .clickable(
+                                        enabled = showQuickCupsMenu && !isDragSelecting,
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) {
+                                        val entry = controller.logCup(cup.id)
+                                        triggerLogFeedback(entry)
+                                        showQuickCupsMenu = false
+                                    }
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    OriginalDrinkIcon(
+                                        iconKey = cup.iconKey,
+                                        color = Color.White,
+                                        size = 24.dp,
+                                        monochromeWhite = true
+                                    )
+                                    Text(
+                                        fmt(cup.volumeMl),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+
+                        // Voice Log orbital bubble at 150° (lower-left)
+                        val voiceRad = voiceAngle * PI / 180.0
+                        val voiceHovered = hoveredBubbleId == voiceBubbleId
+                        val voiceHoverScale by animateFloatAsState(
+                            targetValue = if (voiceHovered) 1.24f else if (hoveredBubbleId != null) 0.90f else 1f,
+                            animationSpec = spring(dampingRatio = 0.68f),
+                            label = "voice_hover_scale"
+                        )
+                        val voiceCombinedScale = (0.25f + 0.75f * wheelExpand) * voiceHoverScale
+                        Surface(
+                            shape = CircleShape,
+                            color = accent,
+                            border = if (voiceHovered) BorderStroke(3.dp, Color.White) else null,
+                            shadowElevation = if (voiceHovered) 14.dp else 8.dp,
+                            modifier = Modifier
+                                .offset {
+                                    IntOffset(
+                                        (cos(voiceRad) * orbitRadiusPx * wheelExpand).roundToInt(),
+                                        (sin(voiceRad) * orbitRadiusPx * wheelExpand).roundToInt()
+                                    )
+                                }
+                                .scale(voiceCombinedScale)
+                                .alpha(wheelExpand.coerceIn(0f, 1f))
+                                .zIndex(if (voiceHovered) 5f else 1f)
+                                .size(66.dp)
+                                .clickable(
+                                    enabled = showQuickCupsMenu && !isDragSelecting,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    showQuickCupsMenu = false
+                                    showNlFullScreen = true
+                                }
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Rounded.Mic, contentDescription = "Voice Log", tint = Color.White, modifier = Modifier.size(22.dp))
+                                Text("Voice Log", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            }
+                        }
+                    }
+
+                    // Central + / × button (stays pixel-locked in place; supports tap AND hold-drag-release!)
+                    Surface(
+                        shape = CircleShape,
+                        color = accent,
+                        shadowElevation = 8.dp,
+                        modifier = Modifier
+                            .size(66.dp)
+                            .zIndex(8f)
+                            .pointerInput(Unit) {
+                                val halfSize = size.width / 2f
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    var dragging = false
+                                    var activeHover: String? = null
+                                    val holdJob = gestureScope.launch {
+                                        delay(190L)
+                                        if (!latestShowMenu) {
+                                            dragging = true
+                                            isDragSelecting = true
+                                            showQuickCupsMenu = true
+                                            HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                        }
+                                    }
+
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                        if (!change.pressed) {
+                                            holdJob.cancel()
+                                            if (dragging) {
+                                                val chosen = activeHover
+                                                isDragSelecting = false
+                                                hoveredBubbleId = null
+                                                showQuickCupsMenu = false
+                                                if (chosen == voiceBubbleId) {
+                                                    HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                                    showNlFullScreen = true
+                                                } else if (chosen != null) {
+                                                    latestCups.firstOrNull { it.id == chosen }?.let { cup ->
+                                                        val entry = controller.logCup(cup.id)
+                                                        triggerLogFeedback(entry)
+                                                    }
+                                                }
+                                            } else {
+                                                HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                                showQuickCupsMenu = !latestShowMenu
+                                            }
+                                            break
+                                        }
+
+                                        val dx = change.position.x - halfSize
+                                        val dy = change.position.y - halfSize
+                                        val distCenter = hypot(dx, dy)
+
+                                        if (!dragging && distCenter > 42f) {
+                                            holdJob.cancel()
+                                            dragging = true
+                                            isDragSelecting = true
+                                            if (!latestShowMenu) {
+                                                showQuickCupsMenu = true
+                                                HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                            }
+                                        }
+
+                                        if (dragging) {
+                                            change.consume()
+                                            val nextHover = if (distCenter < 72f || distCenter > orbitRadiusPx * 2.15f) {
+                                                null
+                                            } else {
+                                                var bestId: String? = null
+                                                var bestDist = orbitRadiusPx * 0.74f
+                                                latestCups.forEachIndexed { idx, cup ->
+                                                    val rad = cupAngles[idx % cupAngles.size] * PI / 180.0
+                                                    val bx = (cos(rad) * orbitRadiusPx).toFloat()
+                                                    val by = (sin(rad) * orbitRadiusPx).toFloat()
+                                                    val d = hypot(dx - bx, dy - by)
+                                                    if (d < bestDist) {
+                                                        bestDist = d
+                                                        bestId = cup.id
+                                                    }
+                                                }
+                                                val vRad = voiceAngle * PI / 180.0
+                                                val vd = hypot(
+                                                    dx - (cos(vRad) * orbitRadiusPx).toFloat(),
+                                                    dy - (sin(vRad) * orbitRadiusPx).toFloat()
+                                                )
+                                                if (vd < bestDist) bestId = voiceBubbleId
+                                                bestId
+                                            }
+                                            if (nextHover != activeHover) {
+                                                activeHover = nextHover
+                                                hoveredBubbleId = nextHover
+                                                if (nextHover != null) {
+                                                    HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.Add,
+                                contentDescription = "Quick add cups — tap or hold and slide",
+                                tint = Color.White,
+                                modifier = Modifier.size(30.dp).rotate(plusRotation)
+                            )
+                        }
+                    }
+                }
+
+                // Other Drinks button (fades cleanly when orbital wheel opens so zero overlap)
+                FilledTonalIconButton(
+                    onClick = {
+                        if (!showQuickCupsMenu) {
+                            HapticsController.playLightTap(context, profile.hapticsEnabled)
+                            showOtherDrinksFullScreen = true
+                        }
+                    },
+                    enabled = !showQuickCupsMenu,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .alpha(1f - wheelExpand.coerceIn(0f, 1f))
+                        .scale(1f - 0.3f * wheelExpand.coerceIn(0f, 1f))
                 ) {
                     Icon(Icons.Rounded.Menu, contentDescription = "Other drinks", modifier = Modifier.size(20.dp))
                 }
@@ -493,171 +764,9 @@ fun TodayScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            var footerAppeared by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { footerAppeared = true }
-            val animatedBarProgress by animateFloatAsState(
-                targetValue = if (footerAppeared) summary.progressRatio.toFloat().coerceIn(0f, 1f) else 0f,
-                animationSpec = tween(durationMillis = 720, easing = FastOutSlowInEasing),
-                label = "today_footer_progress"
-            )
-            val animatedPercent by animateIntAsState(
-                targetValue = if (footerAppeared) summary.progressPercent else 0,
-                animationSpec = tween(durationMillis = 720, easing = FastOutSlowInEasing),
-                label = "today_footer_pct"
-            )
-
-            // Clean progress footer (tap to view today's drinks)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        HapticsController.playLightTap(context, profile.hapticsEnabled)
-                        showTodayDrawer = true
-                    }
-                    .padding(bottom = 8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Text(
-                        text = "${fmt(summary.totalEffectiveHydrationMl)} • $animatedPercent%",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = if (summary.goalMet) "Goal Reached!" else "Remaining: ${fmt(summary.remainingMl)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (summary.goalMet) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { animatedBarProgress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(10.dp)
-                        .clip(CircleShape),
-                    color = accent,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                )
-            }
-        }
-
-        // Clean bright translucent veil + symmetric center-anchored orbital quick-add wheel
-        AnimatedVisibility(
-            visible = showQuickCupsMenu,
-            enter = fadeIn() + scaleIn(initialScale = 0.85f),
-            exit = fadeOut() + scaleOut(targetScale = 0.85f),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.84f))
-                    .clickable { showQuickCupsMenu = false },
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                val cups = snapshot.cups.take(4)
-
-                Box(
-                    modifier = Modifier
-                        .padding(bottom = 86.dp)
-                        .size(280.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    cups.forEachIndexed { idx, cup ->
-                        val rad = cupAngles[idx % cupAngles.size] * PI / 180.0
-                        val dx = (cos(rad) * orbitRadiusPx).roundToInt()
-                        val dy = (sin(rad) * orbitRadiusPx).roundToInt()
-                        val drink = DefaultCatalog.findDrink(cup.defaultDrinkTypeId, snapshot.allDrinks)
-                        val bubbleColor = Color(drink.colorHex)
-                        val isHovered = hoveredBubbleId == cup.id
-                        val bubbleScale by animateFloatAsState(
-                            targetValue = if (isHovered) 1.24f else if (hoveredBubbleId != null) 0.90f else 1f,
-                            animationSpec = spring(dampingRatio = 0.68f),
-                            label = "cup_hover_scale"
-                        )
-
-                        Surface(
-                            shape = CircleShape,
-                            color = bubbleColor,
-                            border = if (isHovered) BorderStroke(3.dp, Color.White) else null,
-                            shadowElevation = if (isHovered) 14.dp else 8.dp,
-                            modifier = Modifier
-                                .offset { IntOffset(dx, dy) }
-                                .scale(bubbleScale)
-                                .size(68.dp)
-                                .clickable(enabled = !isDragSelecting) {
-                                    val entry = controller.logCup(cup.id)
-                                    triggerLogFeedback(entry)
-                                    showQuickCupsMenu = false
-                                }
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                OriginalDrinkIcon(
-                                    iconKey = cup.iconKey,
-                                    color = Color.White,
-                                    size = 24.dp,
-                                    monochromeWhite = true
-                                )
-                                Text(
-                                    fmt(cup.volumeMl),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-
-                    // Voice Log orbital bubble at 150° (lower-left)
-                    val voiceRad = voiceAngle * PI / 180.0
-                    val voiceHovered = hoveredBubbleId == voiceBubbleId
-                    val voiceScale by animateFloatAsState(
-                        targetValue = if (voiceHovered) 1.24f else if (hoveredBubbleId != null) 0.90f else 1f,
-                        animationSpec = spring(dampingRatio = 0.68f),
-                        label = "voice_hover_scale"
-                    )
-                    Surface(
-                        shape = CircleShape,
-                        color = accent,
-                        border = if (voiceHovered) BorderStroke(3.dp, Color.White) else null,
-                        shadowElevation = if (voiceHovered) 14.dp else 8.dp,
-                        modifier = Modifier
-                            .offset { IntOffset((cos(voiceRad) * orbitRadiusPx).roundToInt(), (sin(voiceRad) * orbitRadiusPx).roundToInt()) }
-                            .scale(voiceScale)
-                            .size(68.dp)
-                            .clickable(enabled = !isDragSelecting) {
-                                showQuickCupsMenu = false
-                                showNlFullScreen = true
-                            }
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Icon(Icons.Rounded.Mic, contentDescription = "Voice Log", tint = Color.White, modifier = Modifier.size(22.dp))
-                            Text("Voice Log", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        }
-                    }
-
-                    // Exact center × dismiss button
-                    FloatingActionButton(
-                        onClick = { showQuickCupsMenu = false },
-                        shape = CircleShape,
-                        containerColor = accent,
-                        contentColor = Color.White,
-                        modifier = Modifier.size(66.dp)
-                    ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(28.dp))
-                    }
-                }
+            // Invisible mirror of ProgressFooterContent so the + button aligns pixel-identically with Layer 1!
+            Box(modifier = Modifier.alpha(0f)) {
+                ProgressFooterContent(interactive = false)
             }
         }
     }

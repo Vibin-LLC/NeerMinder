@@ -152,6 +152,22 @@ class NeerMinderAndroidController(private val context: Context) {
         store.setDrinkArchived(drinkId, archived)
     }
 
+    fun saveCupPreset(cup: CupPreset) {
+        store.saveCupPreset(cup)
+    }
+
+    fun deleteCupPreset(cupId: String) {
+        store.deleteCupPreset(cupId)
+    }
+
+    fun eraseAllHistory() {
+        store.eraseAllHistory()
+    }
+
+    fun exportCsv(): String = store.exportCsv()
+
+    fun importBackupJson(rawJson: String): Boolean = store.importBackupJson(rawJson)
+
     fun buildHistoryReport(
         range: HistoryRange,
         anchorDayKey: String,

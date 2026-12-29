@@ -50,6 +50,24 @@ class HealthConnectManager(private val context: Context) {
         return granted.containsAll(requiredPermissions)
     }
 
+    /** Reads the user's most recent body weight (kg) from Health Connect for onboarding auto-fill. */
+    suspend fun readLatestWeightKg(): Double? {
+        val client = clientOrNull() ?: return null
+        val granted = runCatching { client.permissionController.getGrantedPermissions() }.getOrDefault(emptySet())
+        if (HealthPermission.getReadPermission(WeightRecord::class) !in granted) return null
+        val now = Instant.now()
+        return runCatching {
+            val weightResp = client.readRecords(
+                ReadRecordsRequest(
+                    WeightRecord::class,
+                    timeRangeFilter = TimeRangeFilter.between(now.minusSeconds(365L * 86400L), now)
+                )
+            )
+            weightResp.records.maxByOrNull { it.time }?.weight?.inKilograms
+                ?.takeIf { it in 30.0..220.0 }
+        }.getOrNull()
+    }
+
     suspend fun writeHydrationEntry(entry: DrinkEntry) {
         if (entry.effectiveHydrationMl <= 0.0) return
         val client = clientOrNull() ?: return

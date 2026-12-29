@@ -70,8 +70,11 @@ fun HistoryScreen(
     var editingEntry by remember { mutableStateOf<DrinkEntry?>(null) }
 
     val revealAnim = remember { Animatable(0f) }
+    var numbersAppeared by remember { mutableStateOf(false) }
     LaunchedEffect(selectedRange, anchorDayKey, filterDrinkId) {
+        numbersAppeared = false
         revealAnim.snapTo(0f)
+        numbersAppeared = true
         revealAnim.animateTo(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 740, easing = FastOutSlowInEasing)
@@ -164,7 +167,12 @@ fun HistoryScreen(
 
                         Column {
                             Text("Total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(fmt(report.totalEffectiveMl * reveal), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = accent)
+                            NumericFlipText(
+                                text = fmt(if (numbersAppeared) report.totalEffectiveMl else 0.0),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = accent
+                            )
                         }
 
                         val maxY = max(goalMl * 1.12, (dailyPoints.maxOfOrNull { it.third } ?: 0.0) * 1.15)
@@ -241,7 +249,7 @@ fun HistoryScreen(
                 val timeFmt = DateTimeFormatter.ofPattern("hh:mm a")
                 items(dailyPoints.reversed(), key = { it.first.id }) { (entry, _, cumMl) ->
                     val drink = com.neerminder.shared.model.DefaultCatalog.findDrink(entry.drinkTypeId, snapshot.allDrinks)
-                    val pct = (((cumMl / goalMl) * 100.0) * reveal).roundToInt()
+                    val pct = if (numbersAppeared) ((cumMl / goalMl) * 100.0).roundToInt() else 0
                     val ratio = ((cumMl / goalMl).toFloat() * reveal).coerceIn(0f, 1f)
                     val timeText = Instant.ofEpochMilli(entry.timestampEpochMs).atZone(ZoneId.systemDefault()).format(timeFmt)
 
@@ -301,7 +309,12 @@ fun HistoryScreen(
 
                     Column {
                         Text("Average", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(fmt(report.dailyAverageMl * reveal), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = accent)
+                        NumericFlipText(
+                            text = fmt(if (numbersAppeared) report.dailyAverageMl else 0.0),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = accent
+                        )
                     }
 
                     val maxVal = max(report.goalMl * 1.15, (report.buckets.maxOfOrNull { it.totalEffectiveMl } ?: 0.0) * 1.1)
@@ -350,16 +363,28 @@ fun HistoryScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    StatTile("Total", fmt(report.totalEffectiveMl * reveal), Modifier.weight(1f))
-                    StatTile("Avg. Drink Size", fmt(report.averageDrinkSizeMl * reveal), Modifier.weight(1f))
+                    StatTile("Total", fmt(if (numbersAppeared) report.totalEffectiveMl else 0.0), Modifier.weight(1f))
+                    StatTile("Avg. Drink Size", fmt(if (numbersAppeared) report.averageDrinkSizeMl else 0.0), Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     StatTile("Most Logged", report.mostLoggedDrinkName ?: "—", Modifier.weight(1f))
-                    StatTile("Goal Achieved", "${(report.goalsMetCount * reveal).roundToInt()}/${report.totalDaysInRange} (${(report.goalAchievedPercent * reveal).roundToInt()}%)", Modifier.weight(1f))
+                    StatTile(
+                        "Goal Achieved",
+                        if (numbersAppeared) "${report.goalsMetCount}/${report.totalDaysInRange} (${report.goalAchievedPercent}%)" else "0/${report.totalDaysInRange} (0%)",
+                        Modifier.weight(1f)
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    StatTile("Streak", "${(report.currentStreakDays * reveal).roundToInt()}d (Best ${report.bestStreakDays}d)", Modifier.weight(1f))
-                    StatTile("Caffeine / Alc", "${(report.totalCaffeineMg * reveal).roundToInt()}mg • ${String.format(Locale.US, "%.1fu", report.totalAlcoholUnits * reveal)}", Modifier.weight(1f))
+                    StatTile(
+                        "Streak",
+                        if (numbersAppeared) "${report.currentStreakDays}d (Best ${report.bestStreakDays}d)" else "0d",
+                        Modifier.weight(1f)
+                    )
+                    StatTile(
+                        "Caffeine / Alc",
+                        if (numbersAppeared) "${report.totalCaffeineMg.roundToInt()}mg • ${String.format(Locale.US, "%.1fu", report.totalAlcoholUnits)}" else "0mg • 0.0u",
+                        Modifier.weight(1f)
+                    )
                 }
             }
         }
@@ -377,10 +402,11 @@ fun HistoryScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(b.label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(48.dp))
-                                LinearProgressIndicator(
-                                    progress = { (b.share.toFloat() * reveal).coerceIn(0f, 1f) },
-                                    modifier = Modifier.weight(1f).height(8.dp).clip(CircleShape),
-                                    color = Color(b.colorHex)
+                                SmoothCapsuleProgressBar(
+                                    progress = (b.share.toFloat() * reveal).coerceIn(0f, 1f),
+                                    color = Color(b.colorHex),
+                                    height = 8.dp,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 Text("${b.dayCount}d", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color(b.colorHex))
                             }
@@ -433,12 +459,17 @@ fun HistoryScreen(
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Completion so far", fontWeight = FontWeight.SemiBold)
-                            Text("${(report.periodCompletionPercent * reveal).roundToInt()}%", fontWeight = FontWeight.Bold, color = accent)
+                            NumericFlipText(
+                                text = "${if (numbersAppeared) report.periodCompletionPercent else 0}%",
+                                fontWeight = FontWeight.Bold,
+                                color = accent
+                            )
                         }
-                        LinearProgressIndicator(
-                            progress = { ((report.periodCompletionPercent / 100f) * reveal).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                            color = accent
+                        SmoothCapsuleProgressBar(
+                            progress = ((report.periodCompletionPercent / 100f) * reveal).coerceIn(0f, 1f),
+                            color = accent,
+                            height = 8.dp,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -663,10 +694,14 @@ private fun EditDrinkEntryDialog(
 
 @Composable
 private fun StatTile(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, shape = RoundedCornerShape(18.dp)) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            NumericFlipText(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }

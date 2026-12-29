@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.updateAll
 import com.neerminder.android.data.NeerMinderAndroidController
 import com.neerminder.android.services.HealthConnectManager
@@ -123,6 +124,7 @@ class MainActivity : ComponentActivity() {
                     OnboardingScreen(
                         snapshot = snapshot,
                         controller = controller,
+                        healthConnect = healthConnect,
                         onComplete = {
                             prefs.edit().putBoolean("neerminder_has_completed_onboarding_v1", true).apply()
                             hasCompletedOnboarding = true
@@ -130,26 +132,40 @@ class MainActivity : ComponentActivity() {
                     )
                 } else {
                 // Clean 3-tab Android navigation (Today, History, Settings — Handbook shelved, Sharing iOS-only).
+                val accent = accentColorFor(snapshot.profile.accentPalette)
                 Scaffold(
                     bottomBar = {
-                        NavigationBar {
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp
+                        ) {
+                            val navItemColors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = accent,
+                                selectedTextColor = accent,
+                                indicatorColor = accent.copy(alpha = 0.14f),
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             NavigationBarItem(
                                 selected = selectedTab == 0,
                                 onClick = { selectedTab = 0 },
                                 icon = { Icon(Icons.Rounded.WaterDrop, contentDescription = "Today") },
-                                label = { Text("Today") }
+                                label = { Text("Today") },
+                                colors = navItemColors
                             )
                             NavigationBarItem(
                                 selected = selectedTab == 1,
                                 onClick = { selectedTab = 1 },
                                 icon = { Icon(Icons.Rounded.BarChart, contentDescription = "History") },
-                                label = { Text("History") }
+                                label = { Text("History") },
+                                colors = navItemColors
                             )
                             NavigationBarItem(
                                 selected = selectedTab == 2,
                                 onClick = { selectedTab = 2 },
                                 icon = { Icon(Icons.Rounded.Settings, contentDescription = "Settings") },
-                                label = { Text("Settings") }
+                                label = { Text("Settings") },
+                                colors = navItemColors
                             )
                         }
                     }
