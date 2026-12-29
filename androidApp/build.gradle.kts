@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.health.connect)
     implementation(libs.play.billing.ktx)
+    implementation(libs.play.services.wearable)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

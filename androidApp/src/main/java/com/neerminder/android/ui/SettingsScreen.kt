@@ -66,6 +66,7 @@ private enum class SettingsRoute {
     MY_CUPS,
     DRINK_TYPES,
     HOME_SCREEN,
+    WEAR_OS,
     THEME,
     UNITS,
     WEEK_START,
@@ -224,6 +225,13 @@ fun SettingsScreen(
                 controller = controller,
                 accent = accent,
                 onOpenCharacters = { showCharactersDialog = true },
+                onBack = { activeRoute = SettingsRoute.HUB }
+            )
+
+            SettingsRoute.WEAR_OS -> WearOsSettingsScreen(
+                snapshot = snapshot,
+                controller = controller,
+                accent = accent,
                 onBack = { activeRoute = SettingsRoute.HUB }
             )
 
@@ -463,13 +471,21 @@ private fun SettingsHubView(
 
         // MARK: Look & Feel
         item {
-            SettingsSection(title = "Look & Feel", subtitle = "how Home and the app look") {
+            SettingsSection(title = "Look & Feel", subtitle = "how Home, your watch and the app look") {
                 SettingsNavRow(
                     icon = Icons.Rounded.PhoneAndroid,
                     tint = Color(0xFF2B8CEE),
                     title = "Home Screen",
                     value = displayStyleLabel(profile.homeDisplayStyle),
                     onClick = { onNavigate(SettingsRoute.HOME_SCREEN) }
+                )
+                SettingsRowDivider()
+                SettingsNavRow(
+                    icon = Icons.Rounded.Watch,
+                    tint = Color(0xFF6366F1),
+                    title = "Wear OS Watch",
+                    value = null,
+                    onClick = { onNavigate(SettingsRoute.WEAR_OS) }
                 )
                 SettingsRowDivider()
                 SettingsNavRow(

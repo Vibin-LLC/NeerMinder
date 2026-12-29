@@ -25,6 +25,7 @@ import com.neerminder.android.data.NeerMinderAndroidController
 import com.neerminder.android.services.HealthConnectManager
 import com.neerminder.android.services.ReminderNotificationChannels
 import com.neerminder.android.ui.*
+import com.neerminder.android.wear.WearSyncManager
 import com.neerminder.android.widget.NeerMinderCompactWidget
 import com.neerminder.android.widget.NeerMinderGlanceWidget
 import com.neerminder.android.widget.NeerMinderQuickCupsWidget
@@ -111,10 +112,24 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 healthConnect.syncFromHealthConnect(controller.store)
                 ReminderNotificationChannels.scheduleSmartReminders(context)
+                WearSyncManager.pullWatchStateIfPresent(context, controller.store) {
+                    scope.launch { refreshAllWidgets() }
+                }
+                WearSyncManager.pushStateToWatch(context, controller.store)
                 if (driveManager.state.value.isEnabled) {
                     driveManager.syncNow(controller.store)
                     refreshAllWidgets()
                 }
+            }
+
+            // Automatically push latest profile, cups, and 14-day window to paired Wear OS watches whenever data changes
+            LaunchedEffect(
+                snapshot.todaySummary.totalEffectiveHydrationMl,
+                snapshot.totalEntryCount,
+                snapshot.profile,
+                snapshot.cups
+            ) {
+                WearSyncManager.pushStateToWatch(context, controller.store)
             }
 
             NeerMinderTheme(
