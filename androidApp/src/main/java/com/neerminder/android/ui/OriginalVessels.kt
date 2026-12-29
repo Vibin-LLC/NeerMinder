@@ -110,9 +110,10 @@ fun TiltLiquidVessel(
             AndroidAssetCatalog.loadDrawableBitmap(context, "${charOption.assetPrefix}_lineart")
         } else null
     }
-    // Tuck mask 1px under anti-aliased ink lines and smooth remaining silhouette edges so filled water has zero pixelation
-    val maskBitmap = remember(rawMaskBitmap, lineArtBitmap) {
-        rawMaskBitmap?.let { buildAntiAliasedMask(it, lineArtBitmap) }
+    // Erode the 1px outer overshoot inward so the mask edge sits dead-center under the opaque black ink stroke
+    // (eliminates the fuzzy colored halo outside the legs/shoes with zero interior gaps!)
+    val maskBitmap = remember(rawMaskBitmap) {
+        rawMaskBitmap?.let { buildCleanInwardMask(it) }
     }
     val maskImageBitmap = remember(maskBitmap) { maskBitmap?.asImageBitmap() }
     val lineArtImageBitmap = remember(lineArtBitmap) { lineArtBitmap?.asImageBitmap() }
@@ -1077,74 +1078,91 @@ private fun DrawScope.drawGravityFluid(
 }
 
 /**
- * Builds a clean anti-aliased character fill mask:
- * 1. Tucks the binary mask 1px underneath the anti-aliased ink outline (`lineArt`) so filled water
- *    reaches seamlessly under the lineart stroke with zero pixelated halo gaps.
- * 2. Applies a smooth 2-pass Gaussian alpha feather strictly to exposed boundary pixels.
+ * Builds a razor-clean character fill mask:
+ * The raw flood-filled character mask extends 1px *outside* the black ink outline (`mask=255, line=0`),
+ * which creates a fuzzy colored halo around legs/shoes when upscaled on high-DPI Android displays.
+ *
+ * 1. Pass 1 (8-connected 1px inward erosion): removes the outer overshoot completely.
+ * 2. Pass 2 (4-connected 1px inward erosion): pulls the edge cleanly into the solid center of the ink stroke.
+ * 3. Pass 3 (clamped 3x3 Gaussian smooth): anti-aliases the boundary *strictly inside* the ink stroke so
+ *    zero colored pixels ever bleed outside the outline and zero gaps appear inside.
  */
-private fun buildAntiAliasedMask(src: Bitmap, lineArt: Bitmap?): Bitmap {
+private fun buildCleanInwardMask(src: Bitmap): Bitmap {
     val w = src.width
     val h = src.height
-    if (w < 4 || h < 4) return src
+    if (w < 6 || h < 6) return src
     val total = w * h
     val srcPx = IntArray(total)
     src.getPixels(srcPx, 0, w, 0, 0, w, h)
 
-    var alpha = IntArray(total) { (srcPx[it] ushr 24) and 0xFF }
+    val orig = IntArray(total) { (srcPx[it] ushr 24) and 0xFF }
 
-    // Pass 1: Tuck mask cleanly 1px underneath ink stroke pixels adjacent to the interior fill
-    if (lineArt != null && lineArt.width == w && lineArt.height == h) {
-        val linePx = IntArray(total)
-        lineArt.getPixels(linePx, 0, w, 0, 0, w, h)
-        val tucked = alpha.copyOf()
-        for (y in 1 until h - 1) {
-            val row = y * w
-            val up = row - w
-            val down = row + w
-            for (x in 1 until w - 1) {
-                val idx = row + x
-                if (alpha[idx] < 255) {
-                    val ink = (linePx[idx] ushr 24) and 0xFF
-                    if (ink >= 28) {
-                        val touchesFill = alpha[idx - 1] > 180 || alpha[idx + 1] > 180 ||
-                            alpha[up + x] > 180 || alpha[down + x] > 180 ||
-                            alpha[up + x - 1] > 180 || alpha[up + x + 1] > 180 ||
-                            alpha[down + x - 1] > 180 || alpha[down + x + 1] > 180
-                        if (touchesFill) {
-                            // Blend smoothly with ink density so water tucks cleanly under the stroke without bleeding outside
-                            tucked[idx] = max(alpha[idx], (ink * 255 / 140).coerceAtMost(255))
-                        }
-                    }
-                }
-            }
-        }
-        alpha = tucked
-    }
-
-    // Pass 2: Smooth 3x3 Gaussian anti-aliasing on boundary pixels
-    val smoothed = alpha.copyOf()
+    // Pass 1: 8-connected 1px inward erosion (removes outer 1px overshoot & diagonal stairsteps)
+    val eroded1 = IntArray(total)
     for (y in 1 until h - 1) {
         val row = y * w
         val up = row - w
         val down = row + w
         for (x in 1 until w - 1) {
             val idx = row + x
-            val c = alpha[idx]
-            val l = alpha[idx - 1]
-            val r = alpha[idx + 1]
-            val t = alpha[up + x]
-            val b = alpha[down + x]
-            if (c != l || c != r || c != t || c != b) {
-                val tl = alpha[up + x - 1]
-                val tr = alpha[up + x + 1]
-                val bl = alpha[down + x - 1]
-                val br = alpha[down + x + 1]
-                smoothed[idx] = (c * 4 + (l + r + t + b) * 2 + tl + tr + bl + br + 8) ushr 4
+            if (orig[idx] > 128 &&
+                orig[idx - 1] > 128 && orig[idx + 1] > 128 &&
+                orig[up + x] > 128 && orig[down + x] > 128 &&
+                orig[up + x - 1] > 128 && orig[up + x + 1] > 128 &&
+                orig[down + x - 1] > 128 && orig[down + x + 1] > 128
+            ) {
+                eroded1[idx] = 255
             }
         }
     }
 
-    val out = IntArray(total) { (smoothed[it] shl 24) or 0x00FFFFFF }
+    // Pass 2: 4-connected 1px inward erosion (lands boundary dead-center under the opaque black ink stroke)
+    val eroded2 = IntArray(total)
+    for (y in 1 until h - 1) {
+        val row = y * w
+        val up = row - w
+        val down = row + w
+        for (x in 1 until w - 1) {
+            val idx = row + x
+            if (eroded1[idx] == 255 &&
+                eroded1[idx - 1] == 255 && eroded1[idx + 1] == 255 &&
+                eroded1[up + x] == 255 && eroded1[down + x] == 255
+            ) {
+                eroded2[idx] = 255
+            }
+        }
+    }
+
+    // Pass 3: Smooth 3x3 Gaussian anti-alias strictly clamped inside eroded1 (guaranteed zero outer bleed!)
+    val out = IntArray(total)
+    for (y in 1 until h - 1) {
+        val row = y * w
+        val up = row - w
+        val down = row + w
+        for (x in 1 until w - 1) {
+            val idx = row + x
+            if (eroded1[idx] == 0) {
+                out[idx] = 0
+                continue
+            }
+            val c = eroded2[idx]
+            val l = eroded2[idx - 1]
+            val r = eroded2[idx + 1]
+            val t = eroded2[up + x]
+            val b = eroded2[down + x]
+            val a = if (c == l && c == r && c == t && c == b) {
+                c
+            } else {
+                val tl = eroded2[up + x - 1]
+                val tr = eroded2[up + x + 1]
+                val bl = eroded2[down + x - 1]
+                val br = eroded2[down + x + 1]
+                (c * 4 + (l + r + t + b) * 2 + tl + tr + bl + br + 8) ushr 4
+            }
+            out[idx] = (a shl 24) or 0x00FFFFFF
+        }
+    }
+
     return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
         setPixels(out, 0, w, 0, 0, w, h)
     }

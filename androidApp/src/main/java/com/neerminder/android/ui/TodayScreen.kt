@@ -100,6 +100,48 @@ fun TodayScreen(
     val summary = snapshot.todaySummary
     val overhydration = snapshot.overhydrationStatus
     val accent = accentColorFor(profile.accentPalette)
+    val homePrefs by rememberAndroidHomePrefs()
+
+    val activeDisplayStyle = remember(homePrefs.homeLayout, profile.homeDisplayStyle) {
+        when (homePrefs.homeLayout) {
+            "ring" -> HomeDisplayStyle.RINGS
+            else -> if (profile.homeDisplayStyle == HomeDisplayStyle.RINGS) HomeDisplayStyle.SILHOUETTE else profile.homeDisplayStyle
+        }
+    }
+
+    val activeFillSegments = remember(homePrefs.waterFillMode, summary.segments, summary.totalEffectiveHydrationMl) {
+        when (homePrefs.waterFillMode) {
+            "by_type" -> summary.segments
+            "by_time" -> {
+                val hour = LocalTime.now().hour
+                val hex = when {
+                    hour < 12 -> 0xFF38BDF8L
+                    hour < 17 -> 0xFF2563EBL
+                    else -> 0xFF6366F1L
+                }
+                listOf(
+                    DrinkColorSegment(
+                        drinkTypeId = "time",
+                        drinkName = "Hydration",
+                        colorHex = hex,
+                        effectiveHydrationMl = summary.totalEffectiveHydrationMl,
+                        rawVolumeMl = summary.totalEffectiveHydrationMl,
+                        shareOfIntake = 1.0
+                    )
+                )
+            }
+            else -> emptyList()
+        }
+    }
+
+    val expectedTimeOfDayProgress = remember(snapshot.reminderSettings) {
+        val r = snapshot.reminderSettings
+        val now = LocalTime.now()
+        val nowMin = now.hour * 60.0 + now.minute
+        val startMin = r.startHour * 60.0 + r.startMinute
+        val endMin = maxOf(startMin + 60.0, r.endHour * 60.0 + r.endMinute)
+        ((nowMin - startMin) / (endMin - startMin)).coerceIn(0.0, 1.0).toFloat()
+    }
 
     val motionFluid by rememberMotionFluidState(enabled = profile.tiltPhysicsEnabled)
     var splashEnergy by remember { mutableFloatStateOf(0f) }
@@ -156,7 +198,7 @@ fun TodayScreen(
         if (snapshot.todaySummary.goalMet) {
             HapticsController.playGoalCelebration(context, profile.hapticsEnabled)
         } else {
-            HapticsController.playPourSplash(context, profile.hapticsEnabled)
+            HapticsController.playPourSplash(context, profile.hapticsEnabled && profile.waterHapticsEnabled)
         }
         if (snapshot.overhydrationStatus.severity != OverhydrationSeverity.NONE) {
             HapticsController.playOverhydrationWarning(context, profile.hapticsEnabled)
@@ -299,39 +341,82 @@ fun TodayScreen(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    TiltLiquidVessel(
-                        progress = summary.progressRatio,
-                        style = profile.homeDisplayStyle,
-                        silhouette = profile.silhouetteVariant,
-                        characterId = profile.selectedCharacterId,
-                        segments = summary.segments,
-                        accentColor = accent,
-                        tiltAngle = motionFluid.tiltAngle,
-                        splashEnergy = splashEnergy,
-                        enable360Physics = profile.tiltPhysicsEnabled,
-                        gravityX = motionFluid.gravityX,
-                        gravityY = motionFluid.gravityY,
-                        accelX = motionFluid.accelX,
-                        accelY = motionFluid.accelY,
-                        pourTrigger = splashNonce,
-                        pourColor = lastLoggedColor,
+                    Box(
                         modifier = Modifier
                             .fillMaxHeight(0.92f)
                             .widthIn(min = 210.dp, max = 270.dp)
-                            .heightIn(min = 320.dp, max = 460.dp)
-                            .combinedClickable(
-                                interactionSource = characterInteraction,
-                                indication = null,
-                                onClick = {
-                                    HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                    showQuickCupsMenu = !showQuickCupsMenu
-                                },
-                                onLongClick = {
-                                    HapticsController.playLightTap(context, profile.hapticsEnabled)
-                                    showCharacterMenu = true
+                            .heightIn(min = 320.dp, max = 460.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        TiltLiquidVessel(
+                            progress = summary.progressRatio,
+                            style = activeDisplayStyle,
+                            silhouette = profile.silhouetteVariant,
+                            characterId = profile.selectedCharacterId,
+                            segments = activeFillSegments,
+                            accentColor = accent,
+                            tiltAngle = motionFluid.tiltAngle,
+                            splashEnergy = splashEnergy,
+                            enable360Physics = profile.tiltPhysicsEnabled,
+                            gravityX = motionFluid.gravityX,
+                            gravityY = motionFluid.gravityY,
+                            accelX = motionFluid.accelX,
+                            accelY = motionFluid.accelY,
+                            pourTrigger = if (homePrefs.fillFromBottom) 0 else splashNonce,
+                            pourColor = lastLoggedColor,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .combinedClickable(
+                                    interactionSource = characterInteraction,
+                                    indication = null,
+                                    onClick = {
+                                        HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                        showQuickCupsMenu = !showQuickCupsMenu
+                                    },
+                                    onLongClick = {
+                                        HapticsController.playLightTap(context, profile.hapticsEnabled)
+                                        showCharacterMenu = true
+                                    }
+                                )
+                        )
+
+                        // Optional Water Level Indicator (dashed expected hydration target line + %)
+                        if (homePrefs.waterLevelIndicator && homePrefs.homeLayout != "ring") {
+                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                val yDp = (maxHeight * (1f - expectedTimeOfDayProgress)).coerceIn(14.dp, maxHeight - 14.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .offset(y = yDp - 10.dp)
+                                ) {
+                                    androidx.compose.foundation.Canvas(modifier = Modifier.weight(1f).height(2.dp)) {
+                                        drawLine(
+                                            color = accent.copy(alpha = 0.78f),
+                                            start = androidx.compose.ui.geometry.Offset(0f, size.height / 2f),
+                                            end = androidx.compose.ui.geometry.Offset(size.width, size.height / 2f),
+                                            strokeWidth = 2.dp.toPx(),
+                                            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
+                                        )
+                                    }
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
+                                        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+                                    ) {
+                                        Text(
+                                            "${(expectedTimeOfDayProgress * 100).roundToInt()}%",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accent,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
                                 }
-                            )
-                    )
+                            }
+                        }
+                    }
                     DropdownMenu(
                         expanded = showCharacterMenu,
                         onDismissRequest = { showCharacterMenu = false }
@@ -357,7 +442,8 @@ fun TodayScreen(
                 ProgressFooterContent(interactive = true)
             }
 
-            // Floating Top-Left Calendar Badge (never pushes character down!)
+            // Floating Top-Left Calendar Badge (controlled by Home Screen -> Calendar toggle!)
+            if (homePrefs.showCalendar) {
             val today = remember { LocalDate.now() }
             val timeStr = remember { LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a")) }
             Column(
@@ -407,8 +493,9 @@ fun TodayScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            }
 
-            // Floating Top-Right Action Buttons (Smart Log, Share, Tip Jar — never pushes character down!)
+            // Floating Top-Right Action Buttons (Smart Log, optional Share, Tip Jar — never pushes character down!)
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.align(Alignment.TopEnd)
@@ -433,23 +520,25 @@ fun TodayScreen(
                     )
                 }
 
-                FilledTonalIconButton(
-                    onClick = {
-                        val shareText = "I'm at ${summary.progressPercent}% (${fmt(summary.totalEffectiveHydrationMl)} / ${fmt(summary.goalMl)}) of my daily hydration goal in NeerMinder! 💧"
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(intent, "Share Progress"))
-                    },
-                    colors = sideBtnColors,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.Share,
-                        contentDescription = "Share progress",
-                        modifier = Modifier.size(18.dp)
-                    )
+                if (homePrefs.showShareButton) {
+                    FilledTonalIconButton(
+                        onClick = {
+                            val shareText = "I'm at ${summary.progressPercent}% (${fmt(summary.totalEffectiveHydrationMl)} / ${fmt(summary.goalMl)}) of my daily hydration goal in NeerMinder! 💧"
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(intent, "Share Progress"))
+                        },
+                        colors = sideBtnColors,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Share,
+                            contentDescription = "Share progress",
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
 
                 FilledTonalIconButton(
@@ -584,7 +673,8 @@ fun TodayScreen(
                             }
                         }
 
-                        // Voice Log orbital bubble at 150° (lower-left)
+                        // Voice Log orbital bubble at 150° (lower-left — controlled by Home Screen -> Voice Log in Menu)
+                        if (homePrefs.voiceInMenu) {
                         val voiceRad = voiceAngle * PI / 180.0
                         val voiceHovered = hoveredBubbleId == voiceBubbleId
                         val voiceHoverScale by animateFloatAsState(
@@ -625,6 +715,7 @@ fun TodayScreen(
                                 Icon(Icons.Rounded.Mic, contentDescription = "Voice Log", tint = Color.White, modifier = Modifier.size(22.dp))
                                 Text("Voice Log", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
+                        }
                         }
                     }
 

@@ -168,11 +168,13 @@ fun SettingsScreen(
                 onOpenCharacterPicker = { showCharactersDialog = true }
             )
 
-            SettingsRoute.REMINDERS -> RemindersSubScreen(
+            SettingsRoute.REMINDERS -> RemindersSettingsScreen(
                 snapshot = snapshot,
                 controller = controller,
                 accent = accent,
                 fmt = fmt,
+                selectedSoundName = soundDisplayName(selectedSoundId),
+                onOpenSounds = { activeRoute = SettingsRoute.NOTIFICATION_SOUNDS },
                 onBack = { activeRoute = SettingsRoute.HUB }
             )
 
@@ -217,7 +219,7 @@ fun SettingsScreen(
                 onBack = { activeRoute = SettingsRoute.HUB }
             )
 
-            SettingsRoute.HOME_SCREEN -> HomeScreenSubScreen(
+            SettingsRoute.HOME_SCREEN -> HomeScreenSettingsScreen(
                 snapshot = snapshot,
                 controller = controller,
                 accent = accent,

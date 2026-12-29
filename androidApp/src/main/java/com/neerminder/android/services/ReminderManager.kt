@@ -69,6 +69,25 @@ object ReminderNotificationChannels {
             workManager.enqueue(request)
         }
     }
+
+    fun sendTestReminder(context: Context) {
+        ensureChannel(context)
+        val store = AndroidStoreHolder.get(context)
+        val snap = store.currentSnapshot()
+        val data = workDataOf(
+            "title" to "NeerMinder",
+            "body" to "${snap.profile.displayName}, time for a refreshing sip of water! (${snap.todaySummary.progressPercent}% of your goal)",
+            "sticker" to AndroidAssetCatalog.stickerNames.random(),
+            "notif_id" to 4999,
+            "force_test" to true
+        )
+        val request = OneTimeWorkRequestBuilder<HydrationReminderWorker>()
+            .setInitialDelay(3, TimeUnit.SECONDS)
+            .setInputData(data)
+            .addTag("neerminder_test_reminder")
+            .build()
+        WorkManager.getInstance(context).enqueue(request)
+    }
 }
 
 class HydrationReminderWorker(
@@ -80,8 +99,11 @@ class HydrationReminderWorker(
         ReminderNotificationChannels.ensureChannel(applicationContext)
         val store = AndroidStoreHolder.get(applicationContext)
         val snap = store.currentSnapshot()
-        if (!snap.reminderSettings.enabled) return Result.success()
-        if (snap.reminderSettings.pauseWhenGoalReached && snap.todaySummary.goalMet) return Result.success()
+        val isForceTest = inputData.getBoolean("force_test", false)
+        if (!isForceTest) {
+            if (!snap.reminderSettings.enabled) return Result.success()
+            if (snap.reminderSettings.pauseWhenGoalReached && snap.todaySummary.goalMet) return Result.success()
+        }
 
         val title = inputData.getString("title") ?: "NeerMinder"
         val body = inputData.getString("body") ?: "Time for a quick break with a cup of water!"
