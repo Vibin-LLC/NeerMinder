@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeerMinder — Free & Open-Source Hydration Tracker by Vibin LLC</title>
+  <meta name="description" content="NeerMinder is a free, open-source (AFOSS), ad-free hydration tracker for iPhone, iPad, Apple Watch, Android, and Wear OS by Vibin LLC." />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <style>
+    :root {
+      --bg: #f3f8ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #147df0;
+      --border: rgba(20, 125, 240, 0.14);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b111c;
+        --card: #121c2d;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --border: rgba(56, 189, 248, 0.18);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, rgba(20,125,240,0.12), transparent 55%), var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 560px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 30px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+    .icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      box-shadow: 0 10px 24px rgba(20, 125, 240, 0.25);
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(20, 125, 240, 0.12);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    p { margin: 0 0 22px; color: var(--muted); line-height: 1.6; font-size: 0.98rem; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.86; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: rgba(148, 163, 184, 0.16); color: var(--text); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="icon" src="/icon.png" alt="NeerMinder App Icon" />
+    <h1>NeerMinder</h1>
+    <div class="badge">AFOSS (Agentic FOSS) • GNU GPLv3 • Forever Free</div>
+    <p>
+      Track your daily hydration across iPhone, iPad, Apple Watch, Android, and Wear OS — with zero ads, zero paywalls, and zero tracking. Sync privately with Apple Health, Android Health Connect, iCloud, or your own Google Drive.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://vibin.llc/?ref=neerminder">Visit Vibin LLC</a>
+      <a class="btn btn-secondary" href="https://github.com/Vibin-LLC/NeerMinder">View Source on GitHub</a>
+    </div>
+    <footer>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Use</a>
+      <a href="mailto:neerminder@vibin.llc">Support</a>
+    </footer>
+  </main>
+</body>
+</html>
