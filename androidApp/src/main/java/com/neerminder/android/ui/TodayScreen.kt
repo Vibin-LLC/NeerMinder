@@ -1246,8 +1246,10 @@ private fun FullScreenSmartLogView(
     var searchRevision by remember { mutableIntStateOf(0) }
     var loggedIndices by remember { mutableStateOf(setOf<Int>()) }
     val parsed = remember(phrase, searchRevision) {
-        loggedIndices = emptySet()
         controller.parseNaturalLanguage(phrase)
+    }
+    LaunchedEffect(phrase, searchRevision) {
+        loggedIndices = emptySet()
     }
     val remaining = parsed.filterIndexed { idx, _ -> idx !in loggedIndices }
     val accent = accentColorFor(snapshot.profile.accentPalette)
