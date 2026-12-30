@@ -79,13 +79,14 @@ const ONE_TIME_TIPS = [
   { sku: 'llc.vibin.neerminder.tip.enormous', title: 'Enormous Tip', desc: 'Optional enormous tip supporting free, open-source NeerMinder development.', units: 49, nanos: 990000000 }
 ];
 
-const REGIONS_VERSION = '2022/02';
+const FALLBACK_REGIONS_VERSION = '2026/01';
 
 async function upsertOneTimeTips(token) {
   console.log('1) Setting up 5 one-time Tip Jar products (monetization.onetimeproducts API)...');
   const purchaseOptionId = 'buy-default';
   for (const tip of ONE_TIME_TIPS) {
     const converted = await convertRegionPrices(token, tip.units, tip.nanos);
+    const regionsVersion = converted.regionVersion?.version || FALLBACK_REGIONS_VERSION;
     const regionalPricingAndAvailabilityConfigs = Object.entries(converted.convertedRegionPrices || {}).map(([regionCode, info]) => ({
       regionCode,
       availability: 'AVAILABLE',
@@ -122,7 +123,7 @@ async function upsertOneTimeTips(token) {
     await api(
       token,
       'PATCH',
-      `${BASE}/onetimeproducts/${encodeURIComponent(tip.sku)}?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=${encodeURIComponent(REGIONS_VERSION)}`,
+      `${BASE}/onetimeproducts/${encodeURIComponent(tip.sku)}?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=${encodeURIComponent(regionsVersion)}`,
       body
     );
 
@@ -168,8 +169,7 @@ async function upsertMonthlySubscription(token) {
     newSubscriberAvailability: true
   };
 
-  // Discover latest regionsVersion from Play by reading existing or passing 2022/02
-  const regionsVersion = '2022/02';
+  const regionsVersion = converted.regionVersion?.version || FALLBACK_REGIONS_VERSION;
   const subBody = {
     packageName: PACKAGE_NAME,
     productId,
@@ -179,8 +179,8 @@ async function upsertMonthlySubscription(token) {
         title: 'Tip Jar Subscription',
         description: 'Optional monthly tip supporting free, open-source NeerMinder development.',
         benefits: [
-          'Supports ongoing AFOSS development & AI coding tokens',
-          'Keeps NeerMinder 100% free & ad-free for everyone'
+          'Supports free open-source development',
+          'Keeps NeerMinder 100% free & ad-free'
         ]
       }
     ],
