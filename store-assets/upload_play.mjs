@@ -29,6 +29,7 @@ const args = new Set(process.argv.slice(2));
 const trackArg = process.argv.find((a) => a.startsWith('--track='))?.split('=')[1] || 'internal';
 const isDraft = args.has('--draft');
 const metadataOnly = args.has('--metadata-only');
+const bundlesOnly = args.has('--bundles-only');
 
 if (!fs.existsSync(SA_KEY_PATH)) {
   console.error(`Missing Google Play service account key at ${SA_KEY_PATH}`);
@@ -163,41 +164,49 @@ async function main() {
   const editId = edit.id;
   console.log(`  ✓ Edit ID: ${editId}`);
 
-  // 1. Update SEO Store Listing (en-US)
-  console.log('1) Updating en-US Store Listing (Title, Short & Full Description)...');
-  await api(token, 'PUT', `${BASE}/edits/${editId}/listings/en-US`, PLAY_LISTING_EN_US);
+  if (!bundlesOnly) {
+    // 1. Update SEO Store Listing (en-US)
+    console.log('1) Updating en-US Store Listing (Title, Short & Full Description)...');
+    await api(token, 'PUT', `${BASE}/edits/${editId}/listings/en-US`, PLAY_LISTING_EN_US);
 
-  // 2. Update App Details (Contact Email & Website)
-  console.log('2) Updating App Contact Details...');
-  await api(token, 'PATCH', `${BASE}/edits/${editId}/details`, {
-    defaultLanguage: 'en-US',
-    contactEmail: 'neerminder@vibin.llc',
-    contactWebsite: 'https://neerminder.vibin.llc'
-  });
+    // 2. Update App Details (Contact Email & Website)
+    console.log('2) Updating App Contact Details...');
+    await api(token, 'PATCH', `${BASE}/edits/${editId}/details`, {
+      defaultLanguage: 'en-US',
+      contactEmail: 'neerminder@vibin.llc',
+      contactWebsite: 'https://neerminder.vibin.llc'
+    });
 
-  // 3. Upload Graphic Assets (Icon, Feature Graphic, Phone, 7" & 10" Tablet, Wear OS)
-  console.log('3) Uploading Play Store Graphics & Screenshots...');
-  const icon512 = path.join(RENDERED, 'icon_512.png');
-  const feature = path.join(RENDERED, 'feature_graphic.png');
-  if (fs.existsSync(icon512)) await replaceImageSet(token, editId, 'icon', [icon512]);
-  if (fs.existsSync(feature)) await replaceImageSet(token, editId, 'featureGraphic', [feature]);
-  await replaceImageSet(token, editId, 'phoneScreenshots', listPngs(path.join(RENDERED, 'phone')));
-  await replaceImageSet(token, editId, 'sevenInchScreenshots', listPngs(path.join(RENDERED, 'tablet_7')));
-  await replaceImageSet(token, editId, 'tenInchScreenshots', listPngs(path.join(RENDERED, 'tablet_10')));
-  await replaceImageSet(token, editId, 'wearScreenshots', listPngs(path.join(RENDERED, 'wear')));
+    // 3. Upload Graphic Assets (Icon, Feature Graphic, Phone, 7" & 10" Tablet, Wear OS)
+    console.log('3) Uploading Play Store Graphics & Screenshots...');
+    const icon512 = path.join(RENDERED, 'icon_512.png');
+    const feature = path.join(RENDERED, 'feature_graphic.png');
+    if (fs.existsSync(icon512)) await replaceImageSet(token, editId, 'icon', [icon512]);
+    if (fs.existsSync(feature)) await replaceImageSet(token, editId, 'featureGraphic', [feature]);
+    await replaceImageSet(token, editId, 'phoneScreenshots', listPngs(path.join(RENDERED, 'phone')));
+    await replaceImageSet(token, editId, 'sevenInchScreenshots', listPngs(path.join(RENDERED, 'tablet_7')));
+    await replaceImageSet(token, editId, 'tenInchScreenshots', listPngs(path.join(RENDERED, 'tablet_10')));
+    await replaceImageSet(token, editId, 'wearScreenshots', listPngs(path.join(RENDERED, 'wear')));
+  } else {
+    console.log('(--bundles-only) Skipping metadata and screenshot re-upload.');
+  }
 
-  // 4. Upload Phone & Wear OS AABs into the SAME app listing (idempotent if already uploaded)
+  // 4. Upload Phone & Wear OS AABs into their respective tracks (never mix Wear OS into the Phone track!)
   if (!metadataOnly) {
     if (!fs.existsSync(PHONE_AAB)) throw new Error(`Missing Phone AAB: ${PHONE_AAB}`);
-    if (!fs.existsSync(WEAR_AAB)) throw new Error(`Missing Wear OS AAB: ${WEAR_AAB}`);
+
+    const tracksResp = await api(token, 'GET', `${BASE}/edits/${editId}/tracks`);
+    const availableTracks = new Set((tracksResp.tracks || []).map((t) => t.track));
+    console.log(`  Available tracks: [${[...availableTracks].join(', ')}]`);
 
     const existingBundles = (await api(token, 'GET', `${BASE}/edits/${editId}/bundles`).catch(() => ({})))?.bundles || [];
     const existingCodes = new Set(existingBundles.map((b) => Number(b.versionCode)));
     console.log(`  Existing bundle versionCodes in Play: [${[...existingCodes].join(', ')}]`);
 
-    let phoneVersionCode = 1;
-    if (existingCodes.has(1)) {
-      console.log('4) Phone Release AAB (versionCode=1) already uploaded — reusing.');
+    const phoneTargetCode = Number(process.env.PHONE_VERSION_CODE || 2);
+    let phoneVersionCode = phoneTargetCode;
+    if (existingCodes.has(phoneTargetCode)) {
+      console.log(`4) Phone Release AAB (versionCode=${phoneTargetCode}) already uploaded — reusing.`);
     } else {
       console.log('4) Uploading Phone Release AAB...');
       const phoneBundle = await api(
@@ -211,42 +220,38 @@ async function main() {
       console.log(`  ✓ Phone AAB uploaded: versionCode=${phoneVersionCode}`);
     }
 
-    let wearVersionCode = 10001;
-    if (existingCodes.has(10001)) {
-      console.log('5) Wear OS Release AAB (versionCode=10001) already uploaded — reusing.');
-    } else {
-      console.log('5) Uploading Wear OS Release AAB...');
-      const wearBundle = await api(
-        token,
-        'POST',
-        `${UPLOAD_BASE}/edits/${editId}/bundles?uploadType=media`,
-        fs.readFileSync(WEAR_AAB),
-        'application/octet-stream'
-      );
-      wearVersionCode = Number(wearBundle.versionCode);
-      console.log(`  ✓ Wear OS AAB uploaded: versionCode=${wearVersionCode}`);
-    }
-
-    const tracksResp = await api(token, 'GET', `${BASE}/edits/${editId}/tracks`);
-    const availableTracks = new Set((tracksResp.tracks || []).map((t) => t.track));
-    console.log(`  Available tracks: [${[...availableTracks].join(', ')}]`);
-
     const releaseStatus = isDraft ? 'draft' : 'completed';
+    console.log(`5) Assigning Phone bundle (${phoneVersionCode}) to track "${trackArg}" (${releaseStatus})...`);
+    await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
+      track: trackArg,
+      releases: [{
+        name: '1.0.0',
+        versionCodes: [String(phoneVersionCode)],
+        status: releaseStatus,
+        releaseNotes: RELEASE_NOTES_EN_US
+      }]
+    });
+
     const wearTrack = `wear:${trackArg}`;
+    if (availableTracks.has(wearTrack) && fs.existsSync(WEAR_AAB)) {
+      const wearTargetCode = Number(process.env.WEAR_VERSION_CODE || 10002);
+      let wearVersionCode = wearTargetCode;
+      if (existingCodes.has(wearTargetCode)) {
+        console.log(`6) Wear OS Release AAB (versionCode=${wearTargetCode}) already uploaded — reusing.`);
+      } else {
+        console.log('6) Uploading Wear OS Release AAB...');
+        const wearBundle = await api(
+          token,
+          'POST',
+          `${UPLOAD_BASE}/edits/${editId}/bundles?uploadType=media`,
+          fs.readFileSync(WEAR_AAB),
+          'application/octet-stream'
+        );
+        wearVersionCode = Number(wearBundle.versionCode);
+        console.log(`  ✓ Wear OS AAB uploaded: versionCode=${wearVersionCode}`);
+      }
 
-    if (availableTracks.has(wearTrack)) {
-      console.log(`6) Assigning Phone bundle (${phoneVersionCode}) to track "${trackArg}" (${releaseStatus})...`);
-      await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
-        track: trackArg,
-        releases: [{
-          name: '1.0.0',
-          versionCodes: [String(phoneVersionCode)],
-          status: releaseStatus,
-          releaseNotes: RELEASE_NOTES_EN_US
-        }]
-      });
-
-      console.log(`7) Assigning Wear OS bundle (${wearVersionCode}) to track "${wearTrack}" (${releaseStatus})...`);
+      console.log(`7) Assigning Wear OS bundle (${wearVersionCode}) to dedicated track "${wearTrack}" (${releaseStatus})...`);
       await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${wearTrack}`, {
         track: wearTrack,
         releases: [{
@@ -257,30 +262,7 @@ async function main() {
         }]
       });
     } else {
-      console.log(`6) Attempting combined Phone (${phoneVersionCode}) + Wear OS (${wearVersionCode}) release on "${trackArg}" (${releaseStatus})...`);
-      try {
-        await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
-          track: trackArg,
-          releases: [{
-            name: '1.0.0',
-            versionCodes: [String(phoneVersionCode), String(wearVersionCode)],
-            status: releaseStatus,
-            releaseNotes: RELEASE_NOTES_EN_US
-          }]
-        });
-        console.log(`  ✓ Assigned BOTH Phone (${phoneVersionCode}) and Wear OS (${wearVersionCode}) to "${trackArg}"!`);
-      } catch (err) {
-        console.log(`  ! Combined track rejected (${err.message.slice(0, 160)}). Assigning Phone bundle (${phoneVersionCode}) to "${trackArg}" — enable Wear OS form factor in Play Console to attach wear:${trackArg}.`);
-        await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
-          track: trackArg,
-          releases: [{
-            name: '1.0.0',
-            versionCodes: [String(phoneVersionCode)],
-            status: releaseStatus,
-            releaseNotes: RELEASE_NOTES_EN_US
-          }]
-        });
-      }
+      console.log(`  ℹ️ Dedicated Wear OS track "${wearTrack}" is not enabled yet in Play Console -> Advanced settings -> Form factors -> + Add form factor -> Wear OS.`);
     }
   }
 

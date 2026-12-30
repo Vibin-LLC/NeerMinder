@@ -36,7 +36,7 @@ data class TipJarUiState(
 }
 
 /**
- * Native Google Play Billing v7 Tip Jar Manager — zero third-party SDKs, zero telemetry, 100% AFOSS.
+ * Native Google Play Billing v8 Tip Jar Manager — zero third-party SDKs, zero telemetry, 100% AFOSS.
  */
 class PlayTipJarManager(context: Context) : PurchasesUpdatedListener {
 
@@ -59,6 +59,7 @@ class PlayTipJarManager(context: Context) : PurchasesUpdatedListener {
                 .enableOneTimeProducts()
                 .build()
         )
+        .enableAutoServiceReconnection()
         .build()
 
     fun connectAndQuery() {
@@ -171,10 +172,10 @@ class PlayTipJarManager(context: Context) : PurchasesUpdatedListener {
         if (inAppIds.isNotEmpty()) {
             billingClient.queryProductDetailsAsync(
                 QueryProductDetailsParams.newBuilder().setProductList(inAppIds).build()
-            ) { result, detailsList ->
+            ) { result, queryResult ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     val priceMap = mutableMapOf<String, String>()
-                    detailsList.forEach { d ->
+                    queryResult.productDetailsList.forEach { d ->
                         productDetailsById[d.productId] = d
                         d.oneTimePurchaseOfferDetails?.formattedPrice?.let { priceMap[d.productId] = it }
                     }
@@ -192,10 +193,10 @@ class PlayTipJarManager(context: Context) : PurchasesUpdatedListener {
         if (subIds.isNotEmpty()) {
             billingClient.queryProductDetailsAsync(
                 QueryProductDetailsParams.newBuilder().setProductList(subIds).build()
-            ) { result, detailsList ->
+            ) { result, queryResult ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     val priceMap = mutableMapOf<String, String>()
-                    detailsList.forEach { d ->
+                    queryResult.productDetailsList.forEach { d ->
                         productDetailsById[d.productId] = d
                         val formatted = d.subscriptionOfferDetails
                             ?.firstOrNull()

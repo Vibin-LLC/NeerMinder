@@ -26,8 +26,8 @@ android {
         applicationId = "llc.vibin.neerminder"
         minSdk = 34
         targetSdk = 36
-        // Distinct versionCode for Wear OS track under the same Play Store app listing
-        versionCode = 10001
+        // Distinct versionCode for Wear OS dedicated track under the same Play Store app listing
+        versionCode = 10002
         versionName = "1.0.0"
     }
 
