@@ -186,54 +186,102 @@ async function main() {
   await replaceImageSet(token, editId, 'tenInchScreenshots', listPngs(path.join(RENDERED, 'tablet_10')));
   await replaceImageSet(token, editId, 'wearScreenshots', listPngs(path.join(RENDERED, 'wear')));
 
-  // 4. Upload Phone & Wear OS AABs into the SAME app listing
+  // 4. Upload Phone & Wear OS AABs into the SAME app listing (idempotent if already uploaded)
   if (!metadataOnly) {
     if (!fs.existsSync(PHONE_AAB)) throw new Error(`Missing Phone AAB: ${PHONE_AAB}`);
     if (!fs.existsSync(WEAR_AAB)) throw new Error(`Missing Wear OS AAB: ${WEAR_AAB}`);
 
-    console.log('4) Uploading Phone Release AAB...');
-    const phoneBundle = await api(
-      token,
-      'POST',
-      `${UPLOAD_BASE}/edits/${editId}/bundles?uploadType=media`,
-      fs.readFileSync(PHONE_AAB),
-      'application/octet-stream'
-    );
-    console.log(`  ✓ Phone AAB uploaded: versionCode=${phoneBundle.versionCode}`);
+    const existingBundles = (await api(token, 'GET', `${BASE}/edits/${editId}/bundles`).catch(() => ({})))?.bundles || [];
+    const existingCodes = new Set(existingBundles.map((b) => Number(b.versionCode)));
+    console.log(`  Existing bundle versionCodes in Play: [${[...existingCodes].join(', ')}]`);
 
-    console.log('5) Uploading Wear OS Release AAB...');
-    const wearBundle = await api(
-      token,
-      'POST',
-      `${UPLOAD_BASE}/edits/${editId}/bundles?uploadType=media`,
-      fs.readFileSync(WEAR_AAB),
-      'application/octet-stream'
-    );
-    console.log(`  ✓ Wear OS AAB uploaded: versionCode=${wearBundle.versionCode}`);
+    let phoneVersionCode = 1;
+    if (existingCodes.has(1)) {
+      console.log('4) Phone Release AAB (versionCode=1) already uploaded — reusing.');
+    } else {
+      console.log('4) Uploading Phone Release AAB...');
+      const phoneBundle = await api(
+        token,
+        'POST',
+        `${UPLOAD_BASE}/edits/${editId}/bundles?uploadType=media`,
+        fs.readFileSync(PHONE_AAB),
+        'application/octet-stream'
+      );
+      phoneVersionCode = Number(phoneBundle.versionCode);
+      console.log(`  ✓ Phone AAB uploaded: versionCode=${phoneVersionCode}`);
+    }
+
+    let wearVersionCode = 10001;
+    if (existingCodes.has(10001)) {
+      console.log('5) Wear OS Release AAB (versionCode=10001) already uploaded — reusing.');
+    } else {
+      console.log('5) Uploading Wear OS Release AAB...');
+      const wearBundle = await api(
+        token,
+        'POST',
+        `${UPLOAD_BASE}/edits/${editId}/bundles?uploadType=media`,
+        fs.readFileSync(WEAR_AAB),
+        'application/octet-stream'
+      );
+      wearVersionCode = Number(wearBundle.versionCode);
+      console.log(`  ✓ Wear OS AAB uploaded: versionCode=${wearVersionCode}`);
+    }
+
+    const tracksResp = await api(token, 'GET', `${BASE}/edits/${editId}/tracks`);
+    const availableTracks = new Set((tracksResp.tracks || []).map((t) => t.track));
+    console.log(`  Available tracks: [${[...availableTracks].join(', ')}]`);
 
     const releaseStatus = isDraft ? 'draft' : 'completed';
-    console.log(`6) Assigning Phone bundle to track "${trackArg}" (${releaseStatus})...`);
-    await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
-      track: trackArg,
-      releases: [{
-        name: '1.0.0',
-        versionCodes: [String(phoneBundle.versionCode)],
-        status: releaseStatus,
-        releaseNotes: RELEASE_NOTES_EN_US
-      }]
-    });
-
     const wearTrack = `wear:${trackArg}`;
-    console.log(`7) Assigning Wear OS bundle to track "${wearTrack}" (${releaseStatus})...`);
-    await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${wearTrack}`, {
-      track: wearTrack,
-      releases: [{
-        name: '1.0.0-wear',
-        versionCodes: [String(wearBundle.versionCode)],
-        status: releaseStatus,
-        releaseNotes: RELEASE_NOTES_EN_US
-      }]
-    });
+
+    if (availableTracks.has(wearTrack)) {
+      console.log(`6) Assigning Phone bundle (${phoneVersionCode}) to track "${trackArg}" (${releaseStatus})...`);
+      await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
+        track: trackArg,
+        releases: [{
+          name: '1.0.0',
+          versionCodes: [String(phoneVersionCode)],
+          status: releaseStatus,
+          releaseNotes: RELEASE_NOTES_EN_US
+        }]
+      });
+
+      console.log(`7) Assigning Wear OS bundle (${wearVersionCode}) to track "${wearTrack}" (${releaseStatus})...`);
+      await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${wearTrack}`, {
+        track: wearTrack,
+        releases: [{
+          name: '1.0.0-wear',
+          versionCodes: [String(wearVersionCode)],
+          status: releaseStatus,
+          releaseNotes: RELEASE_NOTES_EN_US
+        }]
+      });
+    } else {
+      console.log(`6) Attempting combined Phone (${phoneVersionCode}) + Wear OS (${wearVersionCode}) release on "${trackArg}" (${releaseStatus})...`);
+      try {
+        await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
+          track: trackArg,
+          releases: [{
+            name: '1.0.0',
+            versionCodes: [String(phoneVersionCode), String(wearVersionCode)],
+            status: releaseStatus,
+            releaseNotes: RELEASE_NOTES_EN_US
+          }]
+        });
+        console.log(`  ✓ Assigned BOTH Phone (${phoneVersionCode}) and Wear OS (${wearVersionCode}) to "${trackArg}"!`);
+      } catch (err) {
+        console.log(`  ! Combined track rejected (${err.message.slice(0, 160)}). Assigning Phone bundle (${phoneVersionCode}) to "${trackArg}" — enable Wear OS form factor in Play Console to attach wear:${trackArg}.`);
+        await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
+          track: trackArg,
+          releases: [{
+            name: '1.0.0',
+            versionCodes: [String(phoneVersionCode)],
+            status: releaseStatus,
+            releaseNotes: RELEASE_NOTES_EN_US
+          }]
+        });
+      }
+    }
   }
 
   console.log('8) Committing Google Play Edit...');
