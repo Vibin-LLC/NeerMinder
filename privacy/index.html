@@ -69,10 +69,22 @@
       You can export or permanently erase your data at any time from <strong>Settings → Backup &amp; Export</strong> or <strong>Advanced</strong>.
     </p>
 
-    <h2>2. Apple Health &amp; Android Health Connect</h2>
+    <h2>2. Apple Health &amp; Android Health Connect (Limited Use Disclosure)</h2>
     <p>
-      If you grant permission, NeerMinder reads and writes hydration data (and optionally reads weight, workouts, and biological sex to calculate personalized daily hydration goals) via Apple HealthKit on iOS/watchOS or Android Health Connect on Android.
-      Health data is processed solely on your device, is never transmitted to Vibin LLC, and is never used for advertising or shared with third parties.
+      Every health permission is optional and handled independently. If you grant permission, NeerMinder accesses only the following data types strictly on-device via Apple HealthKit (iOS/watchOS) or Android Health Connect (Android):
+    </p>
+    <ul>
+      <li><strong>Hydration (Read &amp; Write):</strong> Writes logged drinks to Health Connect / Apple Health and imports external water logs (e.g., from Samsung Health or Google Health) so your daily hydration progress stays synchronized.</li>
+      <li><strong>Weight (Read):</strong> Auto-fills and updates your profile body weight to compute your personalized base daily hydration goal (~31–35 ml/kg).</li>
+      <li><strong>Exercise Sessions (Read):</strong> Reads today&rsquo;s workout durations to display active workout minutes and automatically increase your daily hydration goal (+10 ml per active minute).</li>
+      <li><strong>Active Calories Burned (Read):</strong> Reads today&rsquo;s active energy expenditure (+0.9 ml per active kcal) to adjust your workout hydration boost for high-intensity workouts.</li>
+      <li><strong>Biological Sex (iOS Apple Health only, Read):</strong> Optionally pre-selects your hydration baseline during iOS onboarding.</li>
+    </ul>
+    <p>
+      Health data is processed exclusively on your device, is never transmitted to Vibin LLC servers, is never sold or shared with third parties, and is never used for advertising.
+      The use of information received from Health Connect adheres to the
+      <a href="https://support.google.com/googleplay/android-developer/answer/9888170" target="_blank" rel="noopener">Health Connect Permissions policy</a>,
+      including the Limited Use requirements.
     </p>
 
     <h2>3. Optional Google Drive Sync (Google API Limited Use Disclosure)</h2>
