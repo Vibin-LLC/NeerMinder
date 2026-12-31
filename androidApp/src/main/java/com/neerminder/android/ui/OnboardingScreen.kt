@@ -76,18 +76,19 @@ fun OnboardingScreen(
     ) { granted ->
         scope.launch {
             isRequestingHealth = false
-            if (granted.isNotEmpty()) {
+            val status = healthConnect.getPermissionStatus()
+            if (granted.isNotEmpty() || status.hasAnyPermission) {
                 healthEnabled = true
-                val latestWeight = healthConnect.readLatestWeightKg()
+                val latestWeight = if (status.readWeight) healthConnect.readLatestWeightKg() else null
                 if (latestWeight != null) {
                     weightKg = latestWeight
                     weightAutoFilledFromHealth = true
-                    healthStatusNote = "Connected! Your weight was auto-filled from Health Connect."
+                    healthStatusNote = "Connected (${status.grantedCount}/${status.totalCount})! Your weight was auto-filled."
                 } else {
-                    healthStatusNote = "Health Connect enabled!"
+                    healthStatusNote = "Health Connect connected (${status.grantedCount}/${status.totalCount} permissions)."
                 }
             } else {
-                healthStatusNote = "You can connect Health Connect anytime in Settings."
+                healthStatusNote = "No permissions granted. You can connect Health Connect anytime in Settings."
             }
             if (step == 0) step = 1
         }
@@ -237,7 +238,7 @@ fun OnboardingScreen(
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text("Sync with Health Connect", fontWeight = FontWeight.Bold)
                                                 Text(
-                                                    "Auto-fills your weight and syncs every sip privately with Google Health & Samsung Health.",
+                                                    "Optional on-device sync: reads & writes Hydration logs, auto-fills Weight for your goal, and reads Exercise Sessions & Active Calories to boost your target after workouts. You can allow all or only the types you want.",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )

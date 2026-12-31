@@ -260,6 +260,29 @@ fun TodayScreen(
                 )
                 .padding(bottom = 8.dp)
         ) {
+            if (snapshot.goalBreakdown.workoutBoostMl > 0.0) {
+                val dyn = snapshot.dynamicGoalContext
+                val workoutDetail = buildList {
+                    if (dyn.workoutMinutesToday > 0) add("${dyn.workoutMinutesToday}m workout")
+                    if (dyn.activeCaloriesBurnedToday >= 1.0) add("${dyn.activeCaloriesBurnedToday.roundToInt()} kcal")
+                }.joinToString(" · ")
+                Surface(
+                    color = Color(0xFF10B981).copy(alpha = 0.13f),
+                    shape = CircleShape,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    Text(
+                        text = buildString {
+                            append("🏃 +${fmt(snapshot.goalBreakdown.workoutBoostMl)} workout boost")
+                            if (workoutDetail.isNotEmpty()) append(" ($workoutDetail)")
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF059669),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

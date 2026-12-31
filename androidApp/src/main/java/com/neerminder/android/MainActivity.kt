@@ -57,6 +57,9 @@ class MainActivity : ComponentActivity() {
             }
             var selectedTab by remember { mutableIntStateOf(0) }
             var openNlOnLaunch by remember { mutableStateOf(false) }
+            var showHealthRationale by remember {
+                mutableStateOf(isHealthRationaleIntent(intent))
+            }
 
             suspend fun refreshAllWidgets() {
                 runCatching { NeerMinderGlanceWidget().updateAll(context) }
@@ -73,6 +76,11 @@ class MainActivity : ComponentActivity() {
             val currentShortcutIntent by pendingShortcutIntent
             LaunchedEffect(currentShortcutIntent) {
                 val incoming = currentShortcutIntent ?: return@LaunchedEffect
+                if (isHealthRationaleIntent(incoming)) {
+                    showHealthRationale = true
+                    pendingShortcutIntent.value = null
+                    return@LaunchedEffect
+                }
                 val dataUri = incoming.data
                 if (dataUri != null && dataUri.scheme?.startsWith("com.googleusercontent.apps.") == true) {
                     driveManager.handleAuthRedirect(dataUri, controller.store)
@@ -136,7 +144,18 @@ class MainActivity : ComponentActivity() {
                 themeMode = snapshot.profile.themeMode,
                 accentPalette = snapshot.profile.accentPalette
             ) {
-                if (!hasCompletedOnboarding) {
+                if (showHealthRationale) {
+                    HealthConnectRationaleScreen(
+                        accent = accentColorFor(snapshot.profile.accentPalette),
+                        onClose = {
+                            if (isHealthRationaleIntent(intent)) {
+                                finish()
+                            } else {
+                                showHealthRationale = false
+                            }
+                        }
+                    )
+                } else if (!hasCompletedOnboarding) {
                     OnboardingScreen(
                         snapshot = snapshot,
                         controller = controller,
@@ -229,6 +248,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         pendingShortcutIntent.value = intent
+    }
+
+    private fun isHealthRationaleIntent(incoming: Intent?): Boolean {
+        val action = incoming?.action ?: return false
+        return action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" ||
+            action == "android.intent.action.VIEW_PERMISSION_USAGE"
     }
 
     private fun syncDynamicLauncherShortcuts(context: Context, snapshot: NeerMinderSnapshot) {

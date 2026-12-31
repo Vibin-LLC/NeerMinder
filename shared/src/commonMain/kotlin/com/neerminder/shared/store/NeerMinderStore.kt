@@ -134,6 +134,7 @@ data class NeerMinderSnapshot(
     val hiddenDrinks: List<DrinkType>,
     val cups: List<CupPreset>,
     val goalBreakdown: GoalBreakdown,
+    val dynamicGoalContext: DynamicGoalContext = DynamicGoalContext(),
     val todaySummary: DailyHydrationSummary,
     val todayEntries: List<DrinkEntry>,
     /** Most recent 50 entries (bounded so Swift Export snapshots stay O(1) even with 50,000+ logs). */
@@ -1024,6 +1025,7 @@ class NeerMinderStore private constructor(
             hiddenDrinks = hiddenDrinks,
             cups = profileMeta.cups.distinctBy { it.id }.sortedBy { it.sortOrder },
             goalBreakdown = goalBreakdown,
+            dynamicGoalContext = profileMeta.dynamicGoalContext,
             todaySummary = todaySummary,
             todayEntries = todayEntries,
             recentEntries = recent,

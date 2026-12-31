@@ -71,6 +71,7 @@ private enum class SettingsRoute {
     UNITS,
     WEEK_START,
     DAY_RESET,
+    HEALTH_CONNECT,
     GOOGLE_DRIVE,
     BACKUP_EXPORT,
     ADVANCED
@@ -105,6 +106,11 @@ fun SettingsScreen(
     val driveManager = remember(context) { GoogleDriveSyncManager.get(context) }
     val driveState by driveManager.state.collectAsState()
 
+    var hcGrantedCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(activeRoute, profile.healthSyncEnabled) {
+        hcGrantedCount = healthConnect.getPermissionStatus().grantedCount
+    }
+
     val soundPrefs = remember { context.getSharedPreferences("neerminder_sound_prefs", Context.MODE_PRIVATE) }
     var selectedSoundId by remember {
         mutableStateOf(
@@ -115,15 +121,6 @@ fun SettingsScreen(
     }
     var stickersInNotifications by remember {
         mutableStateOf(soundPrefs.getBoolean("stickers_in_notifications", true))
-    }
-
-    val hcPermLauncher = rememberLauncherForActivityResult(
-        PermissionController.createRequestPermissionResultContract()
-    ) { granted ->
-        if (granted.isNotEmpty()) {
-            controller.updateProfile { it.copy(healthSyncEnabled = true) }
-            scope.launch { healthConnect.syncFromHealthConnect(controller.store) }
-        }
     }
 
     BackHandler(enabled = activeRoute != SettingsRoute.HUB) {
@@ -148,16 +145,19 @@ fun SettingsScreen(
                 fmt = fmt,
                 selectedSoundId = selectedSoundId,
                 driveConnected = driveState.isConnected,
+                hcGrantedCount = hcGrantedCount,
                 onNavigate = { activeRoute = it },
-                onToggleHealthConnect = { enabled ->
-                    if (enabled) {
-                        hcPermLauncher.launch(healthConnect.requiredPermissions)
-                    } else {
-                        controller.updateProfile { it.copy(healthSyncEnabled = false) }
-                    }
-                },
                 onOpenTipJar = { showTipJarModal = true },
                 onOpenLicenses = { showLicensesDialog = true }
+            )
+
+            SettingsRoute.HEALTH_CONNECT -> HealthConnectSettingsScreen(
+                snapshot = snapshot,
+                controller = controller,
+                healthConnect = healthConnect,
+                accent = accent,
+                fmt = fmt,
+                onBack = { activeRoute = SettingsRoute.HUB }
             )
 
             SettingsRoute.PROFILE -> ProfileSubScreen(
@@ -375,8 +375,8 @@ private fun SettingsHubView(
     fmt: (Double) -> String,
     selectedSoundId: String,
     driveConnected: Boolean,
+    hcGrantedCount: Int,
     onNavigate: (SettingsRoute) -> Unit,
-    onToggleHealthConnect: (Boolean) -> Unit,
     onOpenTipJar: () -> Unit,
     onOpenLicenses: () -> Unit
 ) {
@@ -530,13 +530,16 @@ private fun SettingsHubView(
         // MARK: Your Data
         item {
             SettingsSection(title = "Your Data", subtitle = "where your drinks are saved") {
-                SettingsToggleRow(
+                SettingsNavRow(
                     icon = Icons.Rounded.Favorite,
                     tint = Color(0xFFEF4444),
-                    title = "Health Connect Sync",
-                    subtitle = "Google Health & Samsung Health",
-                    checked = profile.healthSyncEnabled,
-                    onCheckedChange = onToggleHealthConnect
+                    title = "Health Connect",
+                    value = when {
+                        profile.healthSyncEnabled && hcGrantedCount > 0 -> "On ($hcGrantedCount/5)"
+                        profile.healthSyncEnabled -> "Setup"
+                        else -> "Off"
+                    },
+                    onClick = { onNavigate(SettingsRoute.HEALTH_CONNECT) }
                 )
                 SettingsRowDivider()
                 SettingsNavRow(
@@ -801,6 +804,68 @@ private fun ProfileSubScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(fmt(goal.totalGoalMl), fontWeight = FontWeight.Bold, color = accent)
                             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    // Transparent Daily Goal Breakdown (shows Weight Base + Activity + Climate + Health Connect Workout Boost)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    val dyn = snapshot.dynamicGoalContext
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "Goal Breakdown",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(
+                                if (goal.isManualOverride) "Manual Base Goal" else "Base (Weight & Profile)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(fmt(goal.baseGoalMl), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (goal.activityBoostMl > 0.0) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Activity Level", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("+${fmt(goal.activityBoostMl)}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        if (goal.climateBoostMl > 0.0) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Climate", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("+${fmt(goal.climateBoostMl)}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        if (goal.lifeStageBoostMl > 0.0) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Life Stage", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("+${fmt(goal.lifeStageBoostMl)}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "Workouts & Active Calories",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    "${dyn.workoutMinutesToday} min • ${dyn.activeCaloriesBurnedToday.roundToInt()} kcal via Health Connect",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                                )
+                            }
+                            Text(
+                                "+${fmt(goal.workoutBoostMl)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (goal.workoutBoostMl > 0.0) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }

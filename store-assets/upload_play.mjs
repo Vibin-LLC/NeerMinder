@@ -203,7 +203,7 @@ async function main() {
     const existingCodes = new Set(existingBundles.map((b) => Number(b.versionCode)));
     console.log(`  Existing bundle versionCodes in Play: [${[...existingCodes].join(', ')}]`);
 
-    const phoneTargetCode = Number(process.env.PHONE_VERSION_CODE || 2);
+    const phoneTargetCode = Number(process.env.PHONE_VERSION_CODE || 3);
     let phoneVersionCode = phoneTargetCode;
     if (existingCodes.has(phoneTargetCode)) {
       console.log(`4) Phone Release AAB (versionCode=${phoneTargetCode}) already uploaded — reusing.`);
@@ -267,8 +267,18 @@ async function main() {
   }
 
   console.log('8) Committing Google Play Edit...');
-  await api(token, 'POST', `${BASE}/edits/${editId}:commit`, {});
-  console.log('✅ Google Play release & listing committed successfully!');
+  try {
+    await api(token, 'POST', `${BASE}/edits/${editId}:commit`, {});
+    console.log('✅ Google Play release & listing committed successfully!');
+  } catch (err) {
+    if (String(err.message).includes('changesNotSentForReview')) {
+      console.log('  ℹ️ Play requires manual review submission after a policy update — committing with changesNotSentForReview=true...');
+      await api(token, 'POST', `${BASE}/edits/${editId}:commit?changesNotSentForReview=true`, {});
+      console.log('✅ Google Play edit committed (ready to click "Send changes for review" in Play Console)!');
+    } else {
+      throw err;
+    }
+  }
 }
 
 main().catch((err) => {
