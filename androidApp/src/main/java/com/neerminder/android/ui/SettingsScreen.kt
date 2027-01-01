@@ -905,8 +905,17 @@ private fun ProfileSubScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                controller.updateProfile {
-                                    it.copy(biologicalProfile = item.bio, lifeStage = item.stage)
+                                controller.updateProfile { current ->
+                                    val resolvedChar = AndroidAssetCatalog.resolvedCharacterId(
+                                        currentCharacterId = current.selectedCharacterId,
+                                        biologicalProfile = item.bio,
+                                        activityLevel = current.activityLevel
+                                    )
+                                    current.copy(
+                                        biologicalProfile = item.bio,
+                                        lifeStage = item.stage,
+                                        selectedCharacterId = resolvedChar
+                                    )
                                 }
                             }
                             .padding(horizontal = 16.dp, vertical = 13.dp),
@@ -928,27 +937,66 @@ private fun ProfileSubScreen(
             }
         }
 
-        // Activity Level
+        // Activity Level (full untruncated descriptions + smart default character update)
         item {
             SettingsSection(title = "Activity Level", subtitle = null) {
-                val levels = listOf(
-                    Triple(ActivityLevel.SEDENTARY, "Sedentary", Icons.Rounded.SelfImprovement),
-                    Triple(ActivityLevel.LIGHT, "Light Activity", Icons.Rounded.DirectionsWalk),
-                    Triple(ActivityLevel.MODERATE, "Moderately Active", Icons.Rounded.DirectionsRun),
-                    Triple(ActivityLevel.ACTIVE, "Very Active", Icons.Rounded.FitnessCenter),
-                    Triple(ActivityLevel.ATHLETE, "Athlete", Icons.Rounded.EmojiEvents)
+                data class ActivityChoice(
+                    val level: ActivityLevel,
+                    val title: String,
+                    val description: String,
+                    val icon: androidx.compose.ui.graphics.vector.ImageVector
                 )
-                levels.forEachIndexed { idx, (lvl, title, icon) ->
-                    val selected = profile.activityLevel == lvl
+                val levels = listOf(
+                    ActivityChoice(ActivityLevel.SEDENTARY, "Sedentary", "Less than 30 minutes a day of intentional exercise", Icons.Rounded.SelfImprovement),
+                    ActivityChoice(ActivityLevel.LIGHT, "Light Activity", "You do intentional exercise every day for at least 30 minutes", Icons.Rounded.DirectionsWalk),
+                    ActivityChoice(ActivityLevel.MODERATE, "Moderately Active", "Exercise every day equivalent to walking for at least 1 hour 45 minutes", Icons.Rounded.DirectionsRun),
+                    ActivityChoice(ActivityLevel.ACTIVE, "Very Active", "Exercise every day equivalent to briskly walking for at least 4 hours", Icons.Rounded.FitnessCenter),
+                    ActivityChoice(ActivityLevel.ATHLETE, "Athlete", "Intense daily training or endurance workouts", Icons.Rounded.EmojiEvents)
+                )
+                levels.forEachIndexed { idx, choice ->
+                    val selected = profile.activityLevel == choice.level
                     if (idx > 0) SettingsRowDivider()
-                    SettingsCheckRow(
-                        icon = icon,
-                        tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        title = title,
-                        selected = selected,
-                        accent = accent
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                controller.updateProfile { current ->
+                                    val resolvedChar = AndroidAssetCatalog.resolvedCharacterId(
+                                        currentCharacterId = current.selectedCharacterId,
+                                        biologicalProfile = current.biologicalProfile,
+                                        activityLevel = choice.level
+                                    )
+                                    current.copy(
+                                        activityLevel = choice.level,
+                                        selectedCharacterId = resolvedChar
+                                    )
+                                }
+                            }
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        controller.updateProfile { it.copy(activityLevel = lvl) }
+                        DualToneIconBadge(
+                            icon = choice.icon,
+                            tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = 34.dp,
+                            iconSize = 18.dp
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                choice.title,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) accent else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                choice.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (selected) {
+                            Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = accent)
+                        }
                     }
                 }
             }

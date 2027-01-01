@@ -1185,7 +1185,8 @@ struct ProfileGoalSettingsView: View {
         }
         .sheet(isPresented: $showActivityModal) {
             ActivityLevelModalSheet()
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.fraction(0.72), .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showWeightEditor) {
             NavigationStack {
@@ -1244,13 +1245,21 @@ struct ProfileGoalSettingsView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.tertiary)
                 }
+                Spacer(minLength: 0)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.caption).foregroundStyle(.secondary)
-                    Text(value).font(.headline.weight(.bold)).foregroundStyle(.primary)
+                    Text(title)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Text(value)
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
                 }
             }
             .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 104, maxHeight: 104, alignment: .topLeading)
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -1322,49 +1331,67 @@ struct ActivityLevelModalSheet: View {
             }
             .padding(.top, 8)
 
-            ForEach(options, id: \.1) { level, icon, title, desc in
-                let selected = appState.snapshot.profile.activityLevel == level
-                Button {
-                    HapticsManager.shared.playLightTap(enabled: appState.snapshot.profile.hapticsEnabled)
-                    appState.updateProfile { $0.updating(activityLevel: level) }
-                    dismiss()
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: icon)
-                            .font(.title)
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(selected ? appState.accentColor : .secondary)
-                            .frame(width: 40)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 12) {
+                    ForEach(options, id: \.1) { level, icon, title, desc in
+                        let selected = appState.snapshot.profile.activityLevel == level
+                        Button {
+                            HapticsManager.shared.playLightTap(enabled: appState.snapshot.profile.hapticsEnabled)
+                            appState.updateProfile { current in
+                                let resolvedChar = NeerAssetCatalog.resolvedCharacterId(
+                                    currentCharacterId: current.selectedCharacterId,
+                                    biologicalProfile: current.biologicalProfile,
+                                    activityLevel: level
+                                )
+                                return current.updating(
+                                    activityLevel: level,
+                                    selectedCharacterId: resolvedChar
+                                )
+                            }
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 14) {
+                                Image(systemName: icon)
+                                    .font(.title)
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(selected ? appState.accentColor : .secondary)
+                                    .frame(width: 40)
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(title)
-                                .font(.headline.weight(.bold))
-                                .foregroundStyle(selected ? appState.accentColor : .primary)
-                            Text(desc)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.leading)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(title)
+                                        .font(.headline.weight(.bold))
+                                        .foregroundStyle(selected ? appState.accentColor : .primary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Text(desc)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.leading)
+                                        .lineLimit(nil)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 4)
+                                if selected {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.title3)
+                                        .foregroundStyle(appState.accentColor)
+                                }
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                selected ? Color.neerBlueGlassCard : Color(.secondarySystemGroupedBackground),
+                                in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                    .stroke(selected ? appState.accentColor : Color.primary.opacity(0.06), lineWidth: selected ? 2 : 1)
+                            )
                         }
-                        Spacer()
-                        if selected {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.title3)
-                                .foregroundStyle(appState.accentColor)
-                        }
+                        .buttonStyle(.plain)
                     }
-                    .padding(16)
-                    .background(
-                        selected ? Color.neerBlueGlassCard : Color(.secondarySystemGroupedBackground),
-                        in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .stroke(selected ? appState.accentColor : Color.primary.opacity(0.06), lineWidth: selected ? 2 : 1)
-                    )
                 }
-                .buttonStyle(.plain)
+                .padding(.bottom, 12)
             }
-            Spacer()
         }
         .padding(18)
         .background(Color.neerCanvasBackground)

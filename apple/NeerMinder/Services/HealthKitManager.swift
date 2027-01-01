@@ -222,9 +222,15 @@ final class HealthKitManager {
                 } else {
                     nextAccent = nil
                 }
+                let resolvedChar = NeerAssetCatalog.resolvedCharacterId(
+                    currentCharacterId: current.selectedCharacterId,
+                    biologicalProfile: nextBio,
+                    activityLevel: current.activityLevel
+                )
                 return current.updating(
                     weightKg: detectedWeight ?? current.weightKg,
                     biologicalProfile: nextBio,
+                    selectedCharacterId: resolvedChar,
                     accentPalette: nextAccent
                 )
             }
@@ -397,9 +403,16 @@ final class HealthKitManager {
 
         if detectedSex != nil || weightChanged {
             appState.updateProfile { current in
-                current.updating(
+                let nextBio = detectedSex ?? current.biologicalProfile
+                let resolvedChar = NeerAssetCatalog.resolvedCharacterId(
+                    currentCharacterId: current.selectedCharacterId,
+                    biologicalProfile: nextBio,
+                    activityLevel: current.activityLevel
+                )
+                return current.updating(
                     weightKg: weightChanged ? latestWeightKg : nil,
                     biologicalProfile: detectedSex,
+                    selectedCharacterId: resolvedChar,
                     accentPalette: detectedSex.map { NeerMinderAppState.defaultAccent(for: $0) }
                 )
             }

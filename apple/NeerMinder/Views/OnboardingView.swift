@@ -1100,6 +1100,10 @@ struct OnboardingView: View {
 
     private func finishOnboarding() {
         let finalName = draftName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let defaultCharacter = NeerAssetCatalog.defaultCharacterId(
+            for: selectedSex,
+            activityLevel: selectedActivity
+        )
         appState.updateProfile { current in
             current.updating(
                 displayName: finalName.isEmpty ? current.displayName : finalName,
@@ -1109,6 +1113,7 @@ struct OnboardingView: View {
                 lifeStage: selectedLifeStage,
                 climateCondition: selectedClimate,
                 unitSystem: selectedUnit,
+                selectedCharacterId: defaultCharacter,
                 accentPalette: selectedAccent,
                 useMetricWeightKg: useMetricWeight
             )

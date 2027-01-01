@@ -787,6 +787,10 @@ fun OnboardingScreen(
                                 step += 1
                             } else {
                                 val finalName = draftName.trim()
+                                val defaultCharacterId = AndroidAssetCatalog.defaultCharacterId(
+                                    biologicalProfile = selectedSex,
+                                    activityLevel = selectedActivity
+                                )
                                 controller.updateProfile { current ->
                                     current.copy(
                                         displayName = if (finalName.isEmpty()) current.displayName else finalName,
@@ -797,6 +801,7 @@ fun OnboardingScreen(
                                         climateCondition = selectedClimate,
                                         unitSystem = selectedUnit,
                                         accentPalette = selectedAccent,
+                                        selectedCharacterId = defaultCharacterId,
                                         useMetricWeightKg = useMetricWeight,
                                         healthSyncEnabled = healthEnabled
                                     )

@@ -60,10 +60,16 @@ struct GenderModalSheet: View {
                             let autoAccent: model.AccentPalette? = opt.bio == .OTHER
                                 ? nil
                                 : NeerMinderAppState.defaultAccent(for: opt.bio, lifeStage: opt.stage)
-                            appState.updateProfile {
-                                $0.updating(
+                            appState.updateProfile { current in
+                                let resolvedChar = NeerAssetCatalog.resolvedCharacterId(
+                                    currentCharacterId: current.selectedCharacterId,
+                                    biologicalProfile: opt.bio,
+                                    activityLevel: current.activityLevel
+                                )
+                                return current.updating(
                                     biologicalProfile: opt.bio,
                                     lifeStage: opt.stage,
+                                    selectedCharacterId: resolvedChar,
                                     accentPalette: autoAccent
                                 )
                             }

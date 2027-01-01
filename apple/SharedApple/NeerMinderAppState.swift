@@ -564,6 +564,44 @@ public enum NeerAssetCatalog {
     public static func character(for id: String) -> NeerCharacterOption {
         characters.first { $0.id == id } ?? characters[0]
     }
+
+    public static let autoDefaultCharacterIds: Set<String> = [
+        "classic_casual",
+        "classic_woman",
+        "fit_girl",
+        "active_man"
+    ]
+
+    /// Picks the smart default character based on biological sex and activity level:
+    /// - Female + Very Active/Athlete -> `fit_girl` ("Athletic")
+    /// - Female (other activity levels) -> `classic_woman` ("Breezy")
+    /// - Male/Other + Very Active/Athlete -> `active_man` ("Lean")
+    /// - Male/Other (other activity levels) -> `classic_casual` ("Casual")
+    public static func defaultCharacterId(
+        for biologicalProfile: model.BiologicalProfile,
+        activityLevel: model.ActivityLevel
+    ) -> String {
+        let isVeryActive = (activityLevel == .ACTIVE || activityLevel == .ATHLETE)
+        switch biologicalProfile {
+        case .FEMALE:
+            return isVeryActive ? "fit_girl" : "classic_woman"
+        default:
+            return isVeryActive ? "active_man" : "classic_casual"
+        }
+    }
+
+    /// Updates `selectedCharacterId` when the user is still using one of the standard default avatars,
+    /// preserving custom picks (e.g. Puppy, Surfer, Cyber Bot, Tung Tung Sahur).
+    public static func resolvedCharacterId(
+        currentCharacterId: String,
+        biologicalProfile: model.BiologicalProfile,
+        activityLevel: model.ActivityLevel
+    ) -> String {
+        guard autoDefaultCharacterIds.contains(currentCharacterId) else {
+            return currentCharacterId
+        }
+        return defaultCharacterId(for: biologicalProfile, activityLevel: activityLevel)
+    }
 }
 
 public extension model.UserProfile {
