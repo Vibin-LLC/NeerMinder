@@ -21,6 +21,7 @@ struct SharedFriendProgress: Identifiable, Hashable {
     let recordName: String
     let zoneName: String
     let zoneOwnerName: String
+    let shareRecordName: String?
     let displayName: String
     let intakeMl: Double
     let goalMl: Double
@@ -49,6 +50,12 @@ struct IncomingFriendReaction: Identifiable, Hashable {
     let createdAt: Date
 }
 
+struct UnfollowOutcome {
+    let unfollowed: Bool
+    let removedFromMyShare: Bool
+    let needsManualShareRemoval: Bool
+}
+
 private struct EncryptedReactionPayload: Codable {
     let kind: String
     let fromName: String
@@ -73,6 +80,9 @@ private struct EncryptedReactionPayload: Codable {
 final class CloudKitSharingManager {
     static let shared = CloudKitSharingManager()
 
+    static let maxReactionsPer24Hours = 3
+    private static let reactionWindowSeconds: TimeInterval = 24 * 3600
+
     private let containerID = "iCloud.llc.vibin.neerminder"
     private let zoneID = CKRecordZone.ID(zoneName: "NeerMinderHydrationZone", ownerName: CKCurrentUserDefaultName)
     private let profileRecordType = "HydrationShareProfile"
@@ -80,17 +90,109 @@ final class CloudKitSharingManager {
     private let reactionSubID = "neerminder-e2ee-reactions-v2"
     private let seenReactionsDefaultsKey = "neerminder_seen_ck_reaction_ids"
     private let myReactionKeyDefaultsKey = "neerminder_my_e2ee_reaction_key_v1"
+    private let reactionLogDefaultsKey = "neerminder_reaction_timestamps_v1"
 
     var friends: [SharedFriendProgress] = []
-    var incomingReactions: [IncomingFriendReaction] = []
     var activeShare: CKShare?
+    var myShareParticipantRecordNames: Set<String> = []
+    var pendingShareBackFriend: SharedFriendProgress?
     var statusMessage: String?
-    var lastActionFeedback: String?
+    var toastMessage: String?
+    var toastToken: UUID = UUID()
     var sendingReactionKey: String?
+    var unfollowingFriendId: String?
     var isLoading: Bool = false
+
+    /// Rolling 24h reaction timestamps per friend ID (triggers `@Observable` UI updates immediately).
+    private var reactionTimestampsByFriend: [String: [TimeInterval]] = [:]
 
     private var container: CKContainer {
         CKContainer(identifier: containerID)
+    }
+
+    private init() {
+        loadReactionTimestamps()
+    }
+
+    // MARK: - Ephemeral Toast
+
+    func showToast(_ message: String) {
+        toastMessage = message
+        toastToken = UUID()
+    }
+
+    func clearToast() {
+        toastMessage = nil
+    }
+
+    // MARK: - Rolling 24-Hour Reaction Rate Limiter (Max 3 Nudges + Cheers per Friend)
+
+    private func loadReactionTimestamps() {
+        guard let data = NeerMinderAppGroup.defaults.data(forKey: reactionLogDefaultsKey),
+              let decoded = try? JSONDecoder().decode([String: [TimeInterval]].self, from: data) else {
+            reactionTimestampsByFriend = [:]
+            return
+        }
+        reactionTimestampsByFriend = prunedTimestamps(decoded)
+    }
+
+    private func persistReactionTimestamps() {
+        let pruned = prunedTimestamps(reactionTimestampsByFriend)
+        reactionTimestampsByFriend = pruned
+        if let encoded = try? JSONEncoder().encode(pruned) {
+            NeerMinderAppGroup.defaults.set(encoded, forKey: reactionLogDefaultsKey)
+        }
+    }
+
+    private func prunedTimestamps(_ map: [String: [TimeInterval]], now: Date = Date()) -> [String: [TimeInterval]] {
+        let cutoff = now.timeIntervalSince1970 - Self.reactionWindowSeconds
+        var out: [String: [TimeInterval]] = [:]
+        for (friendId, times) in map {
+            let valid = times.filter { $0 > cutoff }.sorted()
+            if !valid.isEmpty {
+                out[friendId] = valid
+            }
+        }
+        return out
+    }
+
+    func recentReactionCount(for friendId: String, now: Date = Date()) -> Int {
+        let cutoff = now.timeIntervalSince1970 - Self.reactionWindowSeconds
+        return (reactionTimestampsByFriend[friendId] ?? []).filter { $0 > cutoff }.count
+    }
+
+    func remainingReactions(for friendId: String, now: Date = Date()) -> Int {
+        max(0, Self.maxReactionsPer24Hours - recentReactionCount(for: friendId, now: now))
+    }
+
+    func isRateLimited(for friendId: String, now: Date = Date()) -> Bool {
+        remainingReactions(for: friendId, now: now) == 0
+    }
+
+    func nextReactionResetDate(for friendId: String, now: Date = Date()) -> Date? {
+        let cutoff = now.timeIntervalSince1970 - Self.reactionWindowSeconds
+        let recent = (reactionTimestampsByFriend[friendId] ?? []).filter { $0 > cutoff }.sorted()
+        guard recent.count >= Self.maxReactionsPer24Hours, let oldest = recent.first else { return nil }
+        return Date(timeIntervalSince1970: oldest + Self.reactionWindowSeconds)
+    }
+
+    func formattedResetCountdown(for friendId: String, now: Date = Date()) -> String? {
+        guard let resetDate = nextReactionResetDate(for: friendId, now: now) else { return nil }
+        let seconds = max(60, Int(resetDate.timeIntervalSince(now)))
+        let hours = seconds / 3600
+        let mins = (seconds % 3600) / 60
+        if hours > 0 {
+            return mins > 0 ? "\(hours)h \(mins)m" : "\(hours)h"
+        }
+        return "\(max(1, mins))m"
+    }
+
+    private func recordSentReaction(for friendId: String, now: Date = Date()) {
+        let cutoff = now.timeIntervalSince1970 - Self.reactionWindowSeconds
+        var list = (reactionTimestampsByFriend[friendId] ?? []).filter { $0 > cutoff }
+        list.append(now.timeIntervalSince1970)
+        reactionTimestampsByFriend[friendId] = list
+        persistReactionTimestamps()
     }
 
     // MARK: - E2EE Key Management (CryptoKit AES-256-GCM + SHA-256)
@@ -168,7 +270,7 @@ final class CloudKitSharingManager {
         return reactionKey
     }
 
-    // MARK: - Publish & Subscribe
+    // MARK: - Publish, Own Share Inspection & Subscribe
 
     func publishMyProgress(from snapshot: store.NeerMinderSnapshot) async {
         guard snapshot.profile.iCloudSyncEnabled else { return }
@@ -183,6 +285,32 @@ final class CloudKitSharingManager {
         } catch {
             statusMessage = "Sign in to iCloud in Settings to share progress and exchange nudges."
         }
+    }
+
+    /// Loads our existing `CKShare` (if any) so we know which friends are currently following us back.
+    func refreshMyShareParticipants() async {
+        do {
+            let db = container.privateCloudDatabase
+            let recordID = CKRecord.ID(recordName: "my_daily_hydration", zoneID: zoneID)
+            let record = try await db.record(for: recordID)
+            guard let shareRef = record.share,
+                  let share = try await db.record(for: shareRef.recordID) as? CKShare else {
+                activeShare = nil
+                myShareParticipantRecordNames = []
+                return
+            }
+            activeShare = share
+            let ids = share.participants
+                .filter { $0.role != .owner && $0.acceptanceStatus != .removed }
+                .compactMap { $0.userIdentity.userRecordID?.recordName }
+            myShareParticipantRecordNames = Set(ids)
+        } catch {
+            // Ignore when user hasn't created a share yet
+        }
+    }
+
+    func isFriendFollowingMe(_ friend: SharedFriendProgress) -> Bool {
+        myShareParticipantRecordNames.contains(friend.zoneOwnerName)
     }
 
     /// Registers a CloudKit Public DB query subscription matching ONLY our opaque `inboxToken`
@@ -207,7 +335,10 @@ final class CloudKitSharingManager {
         _ = try? await publicDB.save(pubSub)
     }
 
-    func prepareShareForPresentation(snapshot: store.NeerMinderSnapshot) async -> CKShare? {
+    func prepareShareForPresentation(
+        snapshot: store.NeerMinderSnapshot,
+        preAddUserRecordName: String? = nil
+    ) async -> CKShare? {
         isLoading = true
         defer { isLoading = false }
         do {
@@ -231,9 +362,25 @@ final class CloudKitSharingManager {
                 participant.permission = .readOnly
             }
 
+            // If sharing back with a specific friend whose CloudKit userRecordID we know, pre-add them as read-only
+            if let targetUserRecordName = preAddUserRecordName,
+               !targetUserRecordName.isEmpty,
+               targetUserRecordName != CKCurrentUserDefaultName,
+               !share.participants.contains(where: { $0.userIdentity.userRecordID?.recordName == targetUserRecordName }) {
+                let targetID = CKRecord.ID(recordName: targetUserRecordName)
+                if let participant = try? await container.shareParticipant(forUserRecordID: targetID) {
+                    participant.permission = .readOnly
+                    share.addParticipant(participant)
+                }
+            }
+
             _ = try await db.modifyRecords(saving: [record, share], deleting: [])
             await ensureReactionSubscription(forKey: myKey)
             self.activeShare = share
+            let ids = share.participants
+                .filter { $0.role != .owner && $0.acceptanceStatus != .removed }
+                .compactMap { $0.userIdentity.userRecordID?.recordName }
+            self.myShareParticipantRecordNames = Set(ids)
             self.statusMessage = nil
             return share
         } catch {
@@ -247,6 +394,7 @@ final class CloudKitSharingManager {
     func fetchSharedFriends() async {
         isLoading = true
         defer { isLoading = false }
+        await refreshMyShareParticipants()
         do {
             let sharedDB = container.sharedCloudDatabase
             let zones = try await sharedDB.allRecordZones()
@@ -281,6 +429,7 @@ final class CloudKitSharingManager {
                             recordName: rec.recordID.recordName,
                             zoneName: zone.zoneID.zoneName,
                             zoneOwnerName: zone.zoneID.ownerName,
+                            shareRecordName: rec.share?.recordID.recordName,
                             displayName: displayName,
                             intakeMl: intakeMl,
                             goalMl: goalMl,
@@ -300,13 +449,118 @@ final class CloudKitSharingManager {
         }
     }
 
-    private func syncFriendsCacheForWidgets(incrementedPokeFriendId: String? = nil) {
-        let existingById = Dictionary(uniqueKeysWithValues: NeerWidgetFriendsCache.load().map { ($0.id, $0) })
+    // MARK: - Unfollow Friend (and Optionally Remove Them From Your Own Share)
+
+    /// Leaves the friend's `CKShare` in `sharedCloudDatabase` so they disappear from your feed.
+    /// When `alsoRemoveFromMyShare` is true, also removes them from your own `CKShare.participants`
+    /// in `privateCloudDatabase` so you stop appearing in their feed too.
+    func unfollowFriend(
+        _ friend: SharedFriendProgress,
+        alsoRemoveFromMyShare: Bool
+    ) async -> UnfollowOutcome {
+        unfollowingFriendId = friend.id
+        defer { unfollowingFriendId = nil }
+
+        // 1. Leave friend's share in sharedCloudDatabase
+        let sharedDB = container.sharedCloudDatabase
+        var shareIDToDelete: CKRecord.ID? = friend.shareRecordName.map {
+            CKRecord.ID(recordName: $0, zoneID: friend.zoneID)
+        }
+
+        if shareIDToDelete == nil {
+            // Re-fetch record or query cloudkit.share inside that zone to locate the exact CKShare record ID
+            if let rec = try? await sharedDB.record(for: friend.recordID),
+               let ref = rec.share {
+                shareIDToDelete = ref.recordID
+            } else {
+                let shareQuery = CKQuery(recordType: CKRecord.SystemType.share, predicate: NSPredicate(value: true))
+                if let (results, _) = try? await sharedDB.records(matching: shareQuery, inZoneWith: friend.zoneID) {
+                    for (recID, res) in results {
+                        if case .success = res {
+                            shareIDToDelete = recID
+                            break
+                        }
+                    }
+                }
+            }
+        }
+
+        var unfollowedOK = false
+        if let shareID = shareIDToDelete {
+            do {
+                _ = try await sharedDB.deleteRecord(withID: shareID)
+                unfollowedOK = true
+            } catch {
+                // Fallback: try deleting the shared zone directly if share delete was rejected
+                if (try? await sharedDB.deleteRecordZone(withID: friend.zoneID)) != nil {
+                    unfollowedOK = true
+                }
+            }
+        } else if (try? await sharedDB.deleteRecordZone(withID: friend.zoneID)) != nil {
+            unfollowedOK = true
+        }
+
+        guard unfollowedOK else {
+            showToast("Couldn't unfollow \(friend.displayName) right now. Check iCloud and try again.")
+            return UnfollowOutcome(unfollowed: false, removedFromMyShare: false, needsManualShareRemoval: false)
+        }
+
+        // Clean up local list, pending share-back banner, and widgets immediately
+        friends.removeAll { $0.id == friend.id }
+        if pendingShareBackFriend?.id == friend.id {
+            pendingShareBackFriend = nil
+        }
+        syncFriendsCacheForWidgets()
+
+        // 2. Optionally remove this friend from OUR own CKShare so we stop showing up in their feed
+        var removedFromMine = false
+        var needsManualRemoval = false
+        if alsoRemoveFromMyShare {
+            do {
+                let privateDB = container.privateCloudDatabase
+                let myProfileID = CKRecord.ID(recordName: "my_daily_hydration", zoneID: zoneID)
+                let myRecord = try await privateDB.record(for: myProfileID)
+                if let myShareRef = myRecord.share,
+                   let myShare = try await privateDB.record(for: myShareRef.recordID) as? CKShare {
+                    let matching = myShare.participants.filter {
+                        $0.role != .owner && $0.userIdentity.userRecordID?.recordName == friend.zoneOwnerName
+                    }
+                    if !matching.isEmpty {
+                        for p in matching {
+                            myShare.removeParticipant(p)
+                        }
+                        _ = try await privateDB.save(myShare)
+                        activeShare = myShare
+                        myShareParticipantRecordNames.remove(friend.zoneOwnerName)
+                        removedFromMine = true
+                    } else if myShare.participants.contains(where: { $0.role != .owner }) {
+                        // Their CloudKit identity didn't match directly (e.g., pending invite or privacy-masked)
+                        needsManualRemoval = true
+                    }
+                }
+            } catch {
+                needsManualRemoval = true
+            }
+        }
+
+        if removedFromMine {
+            showToast("Unfollowed \(friend.displayName) and stopped sharing with them.")
+        } else if needsManualRemoval {
+            showToast("Unfollowed \(friend.displayName). Tap Manage Sharing to remove them from your feed.")
+        } else {
+            showToast("Unfollowed \(friend.displayName).")
+        }
+        return UnfollowOutcome(
+            unfollowed: true,
+            removedFromMyShare: removedFromMine,
+            needsManualShareRemoval: needsManualRemoval
+        )
+    }
+
+    private func syncFriendsCacheForWidgets() {
         let todayKey = Self.todayDayKey()
         let cached: [CachedWidgetFriend] = friends.map { f in
-            let prev = existingById[f.id]
-            let prevCount = (prev?.lastPokeDayKey == todayKey) ? (prev?.pokesSentToday ?? 0) : 0
-            let nextCount = (f.id == incrementedPokeFriendId) ? min(3, prevCount + 1) : prevCount
+            let sentCount = recentReactionCount(for: f.id)
             return CachedWidgetFriend(
                 id: f.id,
                 recordName: f.recordName,
@@ -317,7 +571,7 @@ final class CloudKitSharingManager {
                 goalMl: f.goalMl,
                 progressRatio: f.progressRatio,
                 characterId: f.characterId,
-                pokesSentToday: nextCount,
+                pokesSentToday: min(Self.maxReactionsPer24Hours, sentCount),
                 lastPokeDayKey: todayKey,
                 reactionKeyBase64: f.reactionKeyData?.base64EncodedString()
             )
@@ -332,18 +586,24 @@ final class CloudKitSharingManager {
         return fmt.string(from: Date())
     }
 
-    // MARK: - E2EE Nudge & Cheer (AES-256-GCM Ciphertext + Opaque Inbox Token)
+    // MARK: - E2EE Nudge & Cheer (AES-256-GCM Ciphertext + Rolling 24h Limit)
 
     /// Encrypts a Nudge or Cheer with the friend's private `reactionKey` (AES-256-GCM)
     /// and writes ONLY `{ inboxToken, encryptedPayload, createdAt }` to CloudKit Public DB.
+    /// Enforces a strict rolling 24-hour cap of 3 combined nudges + cheers per friend.
     func sendReaction(to friend: SharedFriendProgress, kind: FriendReactionKind, from senderName: String) async {
+        if isRateLimited(for: friend.id) {
+            let reset = formattedResetCountdown(for: friend.id) ?? "later"
+            showToast("Limit reached (3/3 in 24h) for \(friend.displayName). Try again in \(reset).")
+            return
+        }
+
         let key = "\(friend.id)_\(kind.rawValue)"
         sendingReactionKey = key
         defer { sendingReactionKey = nil }
 
         guard let friendKeyData = friend.reactionKeyData, friendKeyData.count == 32 else {
-            lastActionFeedback = nil
-            statusMessage = "Ask \(friend.displayName) to open NeerMinder once to enable encrypted nudges & cheers."
+            showToast("Ask \(friend.displayName) to open NeerMinder once to enable nudges & cheers.")
             return
         }
 
@@ -369,22 +629,22 @@ final class CloudKitSharingManager {
             record["createdAt"] = Date() as CKRecordValue
 
             _ = try await publicDB.save(record)
-            if kind == .nudge {
-                syncFriendsCacheForWidgets(incrementedPokeFriendId: friend.id)
-            }
-            lastActionFeedback = kind == .nudge
-                ? "Sent an encrypted nudge to \(friend.displayName)! 💧"
-                : "Sent an encrypted cheer to \(friend.displayName)! 🎉"
+            recordSentReaction(for: friend.id)
+            syncFriendsCacheForWidgets()
+
+            let left = remainingReactions(for: friend.id)
+            let noun = kind == .nudge ? "nudge" : "cheer"
+            let suffix = left > 0 ? " (\(left) left today)" : " (daily limit reached)"
+            showToast("Sent \(noun) to \(friend.displayName) \(kind.emoji)\(suffix)")
             statusMessage = nil
         } catch {
-            lastActionFeedback = nil
-            statusMessage = "Couldn't deliver reaction right now. Make sure you're signed in to iCloud."
+            showToast("Couldn't send right now. Check iCloud and try again.")
         }
     }
 
-    /// Queries our opaque `inboxToken` in Public DB and locally decrypts each AES-256-GCM payload
-    /// using our private 256-bit `reactionKey` (rejecting any unauthenticated/forged record).
-    func fetchIncomingReactions(notifyIfNew: Bool = false) async {
+    /// Queries our opaque `inboxToken` in Public DB, locally decrypts each AES-256-GCM payload,
+    /// delivers native notifications for unseen reactions, and cleans up processed records silently.
+    func fetchIncomingReactions(notifyIfNew: Bool = true) async {
         do {
             let myKey = loadOrCreateLocalReactionKey()
             let myToken = Self.deriveInboxToken(from: myKey)
@@ -416,7 +676,6 @@ final class CloudKitSharingManager {
                 }
             }
             items.sort { $0.createdAt > $1.createdAt }
-            self.incomingReactions = items
 
             if notifyIfNew {
                 deliverLocalNotificationsForUnseen(items)
@@ -424,13 +683,6 @@ final class CloudKitSharingManager {
         } catch {
             // Gracefully ignore when record type hasn't been created yet
         }
-    }
-
-    func dismissReaction(_ reaction: IncomingFriendReaction) async {
-        incomingReactions.removeAll { $0.id == reaction.id }
-        let publicDB = container.publicCloudDatabase
-        let recID = CKRecord.ID(recordName: reaction.recordName)
-        _ = try? await publicDB.deleteRecord(withID: recID)
     }
 
     private func deliverLocalNotificationsForUnseen(_ items: [IncomingFriendReaction]) {
@@ -453,10 +705,18 @@ final class CloudKitSharingManager {
     }
 
     func acceptShare(metadata: CKShare.Metadata) async {
+        let ownerRecordName = metadata.ownerIdentity.userRecordID?.recordName
         do {
             try await container.accept(metadata)
             await fetchSharedFriends()
-            lastActionFeedback = "Connected with your friend on NeerMinder! 💧"
+            if let ownerRecordName,
+               let newlyAdded = friends.first(where: { $0.zoneOwnerName == ownerRecordName }),
+               !isFriendFollowingMe(newlyAdded) {
+                pendingShareBackFriend = newlyAdded
+                showToast("Following \(newlyAdded.displayName)! Want to share back?")
+            } else {
+                showToast("Connected with your friend on NeerMinder! 💧")
+            }
         } catch {
             statusMessage = "Could not accept friend invite: \(error.localizedDescription)"
         }
@@ -478,6 +738,7 @@ final class CloudKitSharingManager {
         }
         for item in queued {
             guard let friend = friends.first(where: { $0.id == item.friendId }) else { continue }
+            guard !isRateLimited(for: friend.id) else { continue }
             let kind = FriendReactionKind(rawValue: item.kind) ?? .nudge
             await sendReaction(to: friend, kind: kind, from: senderName)
         }

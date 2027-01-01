@@ -1,4 +1,6 @@
 import SwiftUI
+import HealthKit
+import UIKit
 import WidgetKit
 import NeerMinderShared
 
@@ -1102,6 +1104,445 @@ struct ICloudSyncSettingsView: View {
             try? await Task.sleep(for: .milliseconds(450))
             lastSyncText = Date.now.formatted(date: .omitted, time: .shortened)
             isSyncing = false
+        }
+    }
+}
+
+// MARK: - 10. Dedicated Apple Health Settings Screen
+
+struct AppleHealthSettingsView: View {
+    @Environment(NeerMinderAppState.self) private var appState
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var diagnostics: HealthKitDiagnostics = .unavailable
+    @State private var isLoadingDiagnostics = true
+    @State private var isSyncing = false
+    @State private var feedbackMessage: String?
+
+    private var profile: model.UserProfile { appState.snapshot.profile }
+    private var goal: model.GoalBreakdown { appState.snapshot.goalBreakdown }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                // Header & Master Toggle Card
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 12) {
+                        DualToneIconBadge(
+                            systemName: "heart.fill",
+                            primaryColor: .red,
+                            size: 46,
+                            iconSize: 22
+                        )
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Apple Health")
+                                .font(.headline)
+                            Text(statusSubtitle)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Toggle("", isOn: Binding(
+                            get: { profile.healthSyncEnabled },
+                            set: { enabled in
+                                appState.updateProfile { $0.updating(healthSyncEnabled: enabled) }
+                                if enabled {
+                                    Task {
+                                        try? await HealthKitManager.shared.requestAuthorization()
+                                        let imported = await HealthKitManager.shared.importHistoricalHealthData(into: appState, daysBack: 90)
+                                        await refreshDiagnostics()
+                                        feedbackMessage = imported > 0
+                                            ? "Synced and imported \(imported) entries from Apple Health."
+                                            : "Connected to Apple Health."
+                                    }
+                                } else {
+                                    feedbackMessage = "Apple Health sync paused."
+                                }
+                            }
+                        ))
+                        .labelsHidden()
+                        .disabled(!HealthKitManager.shared.isAvailable)
+                    }
+
+                    if let feedbackMessage {
+                        HStack(spacing: 8) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(appState.accentColor)
+                            Text(feedbackMessage)
+                                .font(.caption.weight(.medium))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(appState.accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
+                    if HealthKitManager.shared.isAvailable {
+                        HStack(spacing: 10) {
+                            Button {
+                                runSyncNow(includeHistory: false)
+                            } label: {
+                                HStack(spacing: 6) {
+                                    if isSyncing {
+                                        ProgressView().scaleEffect(0.8)
+                                    } else {
+                                        Image(systemName: diagnostics.needsAuthorizationPrompt ? "hand.tap.fill" : "arrow.triangle.2.circlepath")
+                                    }
+                                    Text(diagnostics.needsAuthorizationPrompt ? "Grant Access" : "Sync Now")
+                                        .font(.subheadline.weight(.semibold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(appState.accentColor)
+                            .clipShape(Capsule())
+                            .disabled(isSyncing)
+
+                            Button {
+                                runSyncNow(includeHistory: true)
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "clock.arrow.circlepath")
+                                    Text("Import 90d")
+                                        .font(.subheadline.weight(.semibold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                            }
+                            .buttonStyle(.bordered)
+                            .clipShape(Capsule())
+                            .disabled(isSyncing)
+                        }
+                    }
+                }
+                .padding(16)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+
+                // Write Permissions Section (Exact HKAuthorizationStatus)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("WRITE TO APPLE HEALTH")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+
+                    VStack(spacing: 0) {
+                        healthFieldRow(
+                            icon: "drop.fill",
+                            color: appState.accentColor,
+                            title: "Dietary Water",
+                            detail: "Logs your drinks' effective hydration to Apple Health",
+                            badgeText: writeStatusLabel(diagnostics.writeWaterStatus),
+                            badgeColor: writeStatusColor(diagnostics.writeWaterStatus)
+                        )
+                        Divider().padding(.leading, 56)
+                        healthFieldRow(
+                            icon: "cup.and.saucer.fill",
+                            color: .brown,
+                            title: "Caffeine",
+                            detail: "Logs caffeine from coffee, tea, matcha, and energy drinks",
+                            badgeText: writeStatusLabel(diagnostics.writeCaffeineStatus),
+                            badgeColor: writeStatusColor(diagnostics.writeCaffeineStatus)
+                        )
+                    }
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+
+                // Read Permissions Section (Probed live data + honest Apple privacy note)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("READ FROM APPLE HEALTH")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+
+                    VStack(spacing: 0) {
+                        healthFieldRow(
+                            icon: "drop.halffull",
+                            color: appState.accentColor,
+                            title: "Dietary Water",
+                            detail: diagnostics.todayHealthWaterMl > 0
+                                ? "\(appState.formatVolume(diagnostics.todayHealthWaterMl)) recorded in Health today"
+                                : "Imports water logged in Apple Health or other apps",
+                            badgeText: readBadgeText(hasData: diagnostics.hasReadableWater),
+                            badgeColor: readBadgeColor(hasData: diagnostics.hasReadableWater)
+                        )
+                        Divider().padding(.leading, 56)
+                        healthFieldRow(
+                            icon: "bolt.heart.fill",
+                            color: .brown,
+                            title: "Caffeine",
+                            detail: diagnostics.todayHealthCaffeineMg > 0
+                                ? "\(Int(diagnostics.todayHealthCaffeineMg.rounded())) mg recorded in Health today"
+                                : "Reads caffeine intake stored in Apple Health",
+                            badgeText: readBadgeText(hasData: diagnostics.hasReadableCaffeine),
+                            badgeColor: readBadgeColor(hasData: diagnostics.hasReadableCaffeine)
+                        )
+                        Divider().padding(.leading, 56)
+                        healthFieldRow(
+                            icon: "scalemass.fill",
+                            color: .indigo,
+                            title: "Body Weight",
+                            detail: diagnostics.latestWeightKg.map { formattedWeight($0) + " synced for daily goal" }
+                                ?? "Auto-fills weight to compute your personalized daily goal",
+                            badgeText: readBadgeText(hasData: diagnostics.latestWeightKg != nil),
+                            badgeColor: readBadgeColor(hasData: diagnostics.latestWeightKg != nil)
+                        )
+                        Divider().padding(.leading, 56)
+                        healthFieldRow(
+                            icon: "person.fill",
+                            color: .purple,
+                            title: "Biological Sex",
+                            detail: diagnostics.biologicalSex.map { bioSexLabel($0) + " detected" }
+                                ?? "Tailors your recommended hydration baseline",
+                            badgeText: readBadgeText(hasData: diagnostics.biologicalSex != nil),
+                            badgeColor: readBadgeColor(hasData: diagnostics.biologicalSex != nil)
+                        )
+                        Divider().padding(.leading, 56)
+                        healthFieldRow(
+                            icon: "figure.run",
+                            color: .green,
+                            title: "Workouts",
+                            detail: diagnostics.todayWorkoutMinutes > 0
+                                ? "\(diagnostics.todayWorkoutMinutes) min today · boosts hydration goal"
+                                : "Increases daily hydration target after logged workouts",
+                            badgeText: readBadgeText(hasData: diagnostics.hasReadableWorkouts),
+                            badgeColor: readBadgeColor(hasData: diagnostics.hasReadableWorkouts)
+                        )
+                        Divider().padding(.leading, 56)
+                        healthFieldRow(
+                            icon: "flame.fill",
+                            color: .orange,
+                            title: "Active Energy",
+                            detail: diagnostics.todayActiveCalories >= 1
+                                ? "\(Int(diagnostics.todayActiveCalories.rounded())) kcal today · Workout boost: +\(appState.formatVolume(goal.workoutBoostMl))"
+                                : "Adjusts workout hydration boost for active calories burned",
+                            badgeText: readBadgeText(hasData: diagnostics.hasReadableActiveEnergy),
+                            badgeColor: readBadgeColor(hasData: diagnostics.hasReadableActiveEnergy)
+                        )
+                    }
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+
+                    Text("For privacy, iOS only shares exact Write statuses with apps. Read fields show \"Allowed\" as soon as readable data is found in Apple Health — otherwise verify them directly in the Health app.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                }
+
+                // Workout Goal Boost Toggle Card
+                VStack(spacing: 0) {
+                    Toggle(isOn: Binding(
+                        get: { profile.useWorkoutGoalBoost },
+                        set: { enabled in
+                            appState.updateProfile { $0.updating(useWorkoutGoalBoost: enabled) }
+                        }
+                    )) {
+                        HStack(spacing: 12) {
+                            DualToneIconBadge(systemName: "figure.run", primaryColor: .green)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Workout Hydration Boost")
+                                    .font(.subheadline.weight(.semibold))
+                                Text("Today's boost: +\(appState.formatVolume(goal.workoutBoostMl))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(14)
+                }
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+
+                // Open Apple Health & Step-by-Step Permission Guide
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("MANAGE PERMISSIONS IN APPLE HEALTH")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Apple only lets you turn individual Health permissions on or off inside the Health app:")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            healthStepRow(number: "1", text: "Open the Apple Health app using the button below.")
+                            healthStepRow(number: "2", text: "Tap your Profile icon in the top-right corner.")
+                            healthStepRow(number: "3", text: "Under Privacy, tap Apps → NeerMinder.")
+                            healthStepRow(number: "4", text: "Toggle any Write or Read categories on or off (or tap Turn On All).")
+                        }
+
+                        Button {
+                            openAppleHealthApp()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "heart.text.square.fill")
+                                Text("Open Apple Health App")
+                                    .font(.headline)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .clipShape(Capsule())
+                    }
+                    .padding(16)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.neerCanvasBackground)
+        .navigationTitle("Apple Health")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await refreshDiagnostics()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                Task { await refreshDiagnostics() }
+            }
+        }
+    }
+
+    private var statusSubtitle: String {
+        if !HealthKitManager.shared.isAvailable {
+            return "Apple Health is unavailable on this device"
+        }
+        if !profile.healthSyncEnabled {
+            return "Sync paused • Toggle on to connect Apple Health"
+        }
+        if isLoadingDiagnostics {
+            return "Checking Apple Health permissions…"
+        }
+        let writeAllowed = [diagnostics.writeWaterStatus, diagnostics.writeCaffeineStatus].filter { $0 == .sharingAuthorized }.count
+        return writeAllowed > 0
+            ? "Connected • Writing \(writeAllowed)/2 & reading live health data"
+            : "Enabled • Review permissions in Apple Health below"
+    }
+
+    private func writeStatusLabel(_ status: HKAuthorizationStatus) -> String {
+        switch status {
+        case .sharingAuthorized: return "Allowed"
+        case .sharingDenied: return "Off"
+        case .notDetermined: return "Not Set"
+        @unknown default: return "Unknown"
+        }
+    }
+
+    private func writeStatusColor(_ status: HKAuthorizationStatus) -> Color {
+        switch status {
+        case .sharingAuthorized: return .green
+        case .sharingDenied: return .red
+        case .notDetermined: return .secondary
+        @unknown default: return .secondary
+        }
+    }
+
+    private func readBadgeText(hasData: Bool) -> String {
+        if diagnostics.needsAuthorizationPrompt { return "Not Set" }
+        return hasData ? "Allowed" : "Check in Health"
+    }
+
+    private func readBadgeColor(hasData: Bool) -> Color {
+        if diagnostics.needsAuthorizationPrompt { return .secondary }
+        return hasData ? .green : .secondary
+    }
+
+    private func formattedWeight(_ kg: Double) -> String {
+        if profile.useMetricWeightKg {
+            return "\(Int(kg.rounded())) kg"
+        }
+        let lb = Int((kg / engine.HydrationCalculator.shared.KG_PER_LB).rounded())
+        return "\(lb) lb"
+    }
+
+    private func bioSexLabel(_ bio: model.BiologicalProfile) -> String {
+        switch bio {
+        case .MALE: return "Male"
+        case .FEMALE: return "Female"
+        case .OTHER: return "Other"
+        }
+    }
+
+    private func healthFieldRow(
+        icon: String,
+        color: Color,
+        title: String,
+        detail: String,
+        badgeText: String,
+        badgeColor: Color
+    ) -> some View {
+        HStack(spacing: 12) {
+            DualToneIconBadge(systemName: icon, primaryColor: color)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            Text(badgeText)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(badgeColor)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(badgeColor.opacity(0.13), in: Capsule())
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+    }
+
+    private func healthStepRow(number: String, text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(number)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(Color.red.opacity(0.88), in: Circle())
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+        }
+    }
+
+    private func refreshDiagnostics() async {
+        isLoadingDiagnostics = true
+        diagnostics = await HealthKitManager.shared.inspectDiagnostics()
+        isLoadingDiagnostics = false
+    }
+
+    private func runSyncNow(includeHistory: Bool) {
+        isSyncing = true
+        Task {
+            try? await HealthKitManager.shared.requestAuthorization()
+            appState.updateProfile { $0.updating(healthSyncEnabled: true) }
+            let imported: Int
+            if includeHistory {
+                imported = await HealthKitManager.shared.importHistoricalHealthData(into: appState, daysBack: 90)
+            } else {
+                imported = await HealthKitManager.shared.syncFromAppleHealth(into: appState)
+            }
+            await refreshDiagnostics()
+            feedbackMessage = imported > 0
+                ? "Imported \(imported) drink \(imported == 1 ? "entry" : "entries") from Apple Health."
+                : "Up to date with Apple Health."
+            isSyncing = false
+        }
+    }
+
+    private func openAppleHealthApp() {
+        if let healthURL = URL(string: "x-apple-health://") {
+            UIApplication.shared.open(healthURL) { success in
+                if !success, let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(settingsURL)
+                }
+            }
+        } else if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+            openURL(settingsURL)
         }
     }
 }

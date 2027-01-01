@@ -24,6 +24,7 @@ struct SettingsView: View {
         case units
         case weekStart
         case dayReset
+        case appleHealth
         case iCloudSync
         case googleDriveSync
         case backupExport
@@ -67,6 +68,7 @@ struct SettingsView: View {
         case .units: UnitsSettingsView()
         case .weekStart: WeekStartSettingsView()
         case .dayReset: DayResetSettingsView()
+        case .appleHealth: AppleHealthSettingsView()
         case .iCloudSync: ICloudSyncSettingsView()
         case .googleDriveSync: GoogleDriveSyncSettingsView()
         case .backupExport: BackupExportSettingsView()
@@ -230,19 +232,13 @@ struct SettingsView: View {
 
             // MARK: Your Data
             Section {
-                Toggle(isOn: Binding(
-                    get: { profile.healthSyncEnabled },
-                    set: { enabled in
-                        appState.updateProfile { $0.updating(healthSyncEnabled: enabled) }
-                        if enabled {
-                            Task {
-                                try? await HealthKitManager.shared.requestAuthorization()
-                                await HealthKitManager.shared.syncFromAppleHealth(into: appState)
-                            }
-                        }
-                    }
-                )) {
-                    settingsRowLabel(icon: "heart.fill", color: .red, title: "Apple Health Sync")
+                settingsLink(route: .appleHealth, isSplitSidebar: isSplitSidebar) {
+                    settingsRow(
+                        icon: "heart.fill",
+                        color: .red,
+                        title: "Apple Health",
+                        value: profile.healthSyncEnabled ? "On" : "Off"
+                    )
                 }
 
                 settingsLink(route: .iCloudSync, isSplitSidebar: isSplitSidebar) {

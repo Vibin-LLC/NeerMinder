@@ -1059,12 +1059,20 @@ struct OnboardingView: View {
                     into: appState,
                     applySexDefaultAccent: true
                 )
+                let importedDrinks = await HealthKitManager.shared.importHistoricalHealthData(
+                    into: appState,
+                    daysBack: 90
+                )
                 if let sex = imported.sex {
                     selectedSex = sex
                     selectedAccent = NeerMinderAppState.defaultAccent(for: sex)
-                    healthStatusNote = "Connected • Biological sex detected automatically"
+                    healthStatusNote = importedDrinks > 0
+                        ? "Connected • Imported \(importedDrinks) hydration logs & profile data"
+                        : "Connected • Biological sex detected automatically"
                 } else {
-                    healthStatusNote = "Connected to Apple Health"
+                    healthStatusNote = importedDrinks > 0
+                        ? "Connected • Imported \(importedDrinks) hydration logs from Apple Health"
+                        : "Connected to Apple Health"
                 }
                 if let kg = imported.weightKg {
                     weightKg = kg

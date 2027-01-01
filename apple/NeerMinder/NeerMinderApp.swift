@@ -110,7 +110,7 @@ struct NeerMinderApp: App {
                     await HealthKitManager.shared.syncFromAppleHealth(into: appState)
                     await ReminderManager.shared.rescheduleReminders(using: appState)
                     await CloudKitSharingManager.shared.publishMyProgress(from: appState.snapshot)
-                    await CloudKitSharingManager.shared.fetchIncomingReactions(notifyIfNew: false)
+                    await CloudKitSharingManager.shared.fetchIncomingReactions(notifyIfNew: true)
                     if GoogleDriveSyncManager.shared.isEnabled {
                         await GoogleDriveSyncManager.shared.syncNow(using: appState)
                     }
@@ -130,7 +130,7 @@ struct NeerMinderApp: App {
                             await HealthKitManager.shared.syncFromAppleHealth(into: appState)
                             await ReminderManager.shared.updateAppIconBadge(using: appState)
                             await CloudKitSharingManager.shared.flushPendingWidgetReactions(senderName: appState.snapshot.profile.displayName)
-                            await CloudKitSharingManager.shared.fetchIncomingReactions(notifyIfNew: false)
+                            await CloudKitSharingManager.shared.fetchIncomingReactions(notifyIfNew: true)
                             if GoogleDriveSyncManager.shared.isEnabled {
                                 await GoogleDriveSyncManager.shared.syncNow(using: appState)
                             }
