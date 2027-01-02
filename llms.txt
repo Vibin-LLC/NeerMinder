@@ -4,7 +4,7 @@
 
 ## Links
 - Website: https://neerminder.vibin.llc/
-- App Store (iOS, iPadOS, watchOS): https://apps.apple.com/app/id6853008201
+- App Store (iOS, iPadOS, watchOS): https://apps.apple.com/app/water-tracker-by-neerminder/id6853008201
 - Google Play (Android, Wear OS): https://play.google.com/store/apps/details?id=llc.vibin.neerminder
 - Source Code (GPLv3): https://github.com/Vibin-LLC/NeerMinder
 - Privacy Policy: https://neerminder.vibin.llc/privacy/
