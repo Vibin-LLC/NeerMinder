@@ -119,7 +119,7 @@ const PLAY_LISTING_EN_US = {
 const RELEASE_NOTES_EN_US = [
   {
     language: 'en-US',
-    text: 'Welcome to NeerMinder 1.0 for Android & Wear OS! Free, open-source, ad-free hydration tracking with Health Connect sync, Wear OS app/Tile/Complications, Home Screen widgets, voice & text drink logging, 30+ beverages, smart reminders, and optional Google Drive cross-platform sync.'
+    text: 'Improved character selection and smart defaults, refined profile settings, and general polish and stability improvements.'
   }
 ];
 
@@ -203,7 +203,7 @@ async function main() {
     const existingCodes = new Set(existingBundles.map((b) => Number(b.versionCode)));
     console.log(`  Existing bundle versionCodes in Play: [${[...existingCodes].join(', ')}]`);
 
-    const phoneTargetCode = Number(process.env.PHONE_VERSION_CODE || 3);
+    const phoneTargetCode = Number(process.env.PHONE_VERSION_CODE || 4);
     let phoneVersionCode = phoneTargetCode;
     if (existingCodes.has(phoneTargetCode)) {
       console.log(`4) Phone Release AAB (versionCode=${phoneTargetCode}) already uploaded — reusing.`);
@@ -225,7 +225,7 @@ async function main() {
     await api(token, 'PUT', `${BASE}/edits/${editId}/tracks/${trackArg}`, {
       track: trackArg,
       releases: [{
-        name: '1.0.0',
+        name: '1.0.1',
         versionCodes: [String(phoneVersionCode)],
         status: releaseStatus,
         releaseNotes: RELEASE_NOTES_EN_US

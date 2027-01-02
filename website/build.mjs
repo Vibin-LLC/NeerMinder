@@ -60,10 +60,14 @@ const minHtml = minifyHtml(rawHtml);
 fs.writeFileSync(path.join(OUT_DIR, 'index.html'), minHtml, 'utf8');
 console.log(`✓ Minified index.html: ${rawHtml.length} B -> ${minHtml.length} B (${Math.round((1 - minHtml.length / rawHtml.length) * 100)}% smaller)`);
 
-// 2. Copy optimized WebP screenshots + generate crisp WebP icon + PNG icon + 1200x630 og.jpg
+// 2. Copy optimized WebP screenshots & official SVG store badges + generate crisp WebP icon + PNG icon + 1200x630 og.jpg
 for (const file of fs.readdirSync(DOCS_IMAGES)) {
   if (file.endsWith('.webp')) {
     fs.copyFileSync(path.join(DOCS_IMAGES, file), path.join(OUT_DIR, 'img', file));
+  } else if (file.endsWith('.svg')) {
+    const rawSvg = fs.readFileSync(path.join(DOCS_IMAGES, file), 'utf8');
+    const minSvg = rawSvg.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
+    fs.writeFileSync(path.join(OUT_DIR, 'img', file), minSvg, 'utf8');
   }
 }
 
@@ -112,7 +116,7 @@ fs.writeFileSync(
     '',
     '## Links',
     '- Website: https://neerminder.vibin.llc/',
-    '- App Store (iOS, iPadOS, watchOS): https://apps.apple.com/app/id6853008201',
+    '- App Store (iOS, iPadOS, watchOS): https://apps.apple.com/app/water-tracker-by-neerminder/id6853008201',
     '- Google Play (Android, Wear OS): https://play.google.com/store/apps/details?id=llc.vibin.neerminder',
     '- Source Code (GPLv3): https://github.com/Vibin-LLC/NeerMinder',
     '- Privacy Policy: https://neerminder.vibin.llc/privacy/',

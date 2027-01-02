@@ -6,7 +6,12 @@
   <p><strong>A free, open-source, ad-free, paywall-free hydration companion for iOS, iPadOS, watchOS, Android, and Wear OS.</strong></p>
 
   <p>
-    <a href="https://apps.apple.com/app/id6853008201"><img src="https://img.shields.io/badge/App%20Store-Download-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="Download on the App Store" /></a>
+    <a href="https://apps.apple.com/app/water-tracker-by-neerminder/id6853008201"><img src="./docs/images/badge-app-store.svg" alt="Download on the App Store" height="48" /></a>
+    &nbsp;
+    <a href="https://play.google.com/store/apps/details?id=llc.vibin.neerminder"><img src="./docs/images/badge-google-play.svg" alt="Get it on Google Play" height="48" /></a>
+  </p>
+
+  <p>
     <a href="https://neerminder.vibin.llc"><img src="https://img.shields.io/badge/Website-neerminder.vibin.llc-147DF0?style=for-the-badge&logo=safari&logoColor=white" alt="NeerMinder Website" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-10B981?style=for-the-badge" alt="GNU GPLv3 License" /></a>
   </p>
