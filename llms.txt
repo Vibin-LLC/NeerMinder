@@ -1,0 +1,23 @@
+# Water Tracker by NeerMinder
+
+> A 100% free, open-source (GNU GPLv3), ad-free, paywall-free hydration tracker and water reminder app by Vibin LLC for iPhone, iPad, Apple Watch, Android, and Wear OS.
+
+## Links
+- Website: https://neerminder.vibin.llc/
+- App Store (iOS, iPadOS, watchOS): https://apps.apple.com/app/id6853008201
+- Google Play (Android, Wear OS): https://play.google.com/store/apps/details?id=llc.vibin.neerminder
+- Source Code (GPLv3): https://github.com/Vibin-LLC/NeerMinder
+- Privacy Policy: https://neerminder.vibin.llc/privacy/
+- Terms of Use: https://neerminder.vibin.llc/terms/
+- Support: mailto:neerminder@vibin.llc
+- Publisher: Vibin LLC (https://vibin.llc/)
+
+## Key Features
+- 100% free, open-source (GNU GPLv3), zero ads, zero paywalls, zero analytics/tracking.
+- Shared Kotlin Multiplatform core with native SwiftUI (iOS 26 Liquid Glass) and Jetpack Compose (Android Material 3) apps.
+- 30+ drink types with accurate hydration conversion math plus caffeine and alcohol tracking.
+- Natural language voice and text logging supporting multiple drinks and timestamps at once.
+- Smart reminders (Set Times, Interval, and Water Level checkpoints) with custom water sounds.
+- Apple Health bidirectional sync (iOS/watchOS) and Android Health Connect sync (Google Health, Samsung Health).
+- Optional end-to-end encrypted CloudKit friend sharing on iOS and cross-platform Google Drive appDataFolder sync.
+- Home Screen & Lock Screen widgets, Apple Watch & Wear OS apps, complications, tiles, Siri/App Shortcuts, and JSON/CSV export.
